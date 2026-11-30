@@ -69,7 +69,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto bg-primary-deep text-background">
+    <footer className="mt-auto bg-leather-footer text-background">
       {/* The footer was ~318px tall — about a third of a 900px viewport, which is a
             lot of page for three columns and four links. It is now ~240px. None of
             that came from the type: the logo, headings and links are all the size
@@ -110,7 +110,7 @@ export async function Footer() {
                   {item.comingSoon ? (
                     /* Not a link: a shopper who taps "Soon" and lands on an empty
                        page has been told a lie by the nav. */
-                    <span className="flex items-center gap-2 py-1 text-sm text-background/45">
+                    <span className="flex items-center gap-2 py-1 text-sm text-background/65">
                       {item.label}
                       <span className="rounded-full border border-background/20 px-1.5 py-0.5 text-[0.625rem] tracking-wide uppercase">
                         Soon
@@ -210,7 +210,7 @@ export async function Footer() {
 
           <StitchRule className="mt-6" />
 
-          <div className="mt-3 flex flex-col items-start justify-between gap-2 text-xs text-background/55 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col items-start justify-between gap-2 text-xs text-background/65 sm:flex-row sm:items-center">
           <p>© {year} {settings.business_name || config.shopName}. All rights reserved.</p>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-3">
             <Link prefetch={false} href="/legal/privacy" className="transition-colors duration-200 ease-out hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">

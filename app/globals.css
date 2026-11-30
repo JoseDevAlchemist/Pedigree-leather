@@ -135,8 +135,46 @@ body {
   }
 }
 
-.bg-leather-header {
+.bg-leather-header,
+.bg-leather-footer {
   background-color: var(--pedigree-brown-deep);
+  background-image:
+    linear-gradient(112deg, rgb(232 206 122 / 0.065), transparent 50%, rgb(0 0 0 / 0.15)),
+    url("/leather-grain.webp");
+  background-size: cover, 384px 384px;
+}
+
+.bg-leather-footer {
+  position: relative;
+}
+
+.bg-leather-header::after,
+.bg-leather-footer::before {
+  position: absolute;
+  inset-inline: max(1rem, calc((100% - 68rem) / 2));
+  border-block-start: 1px dashed rgb(232 206 122 / 0.3);
+  pointer-events: none;
+  content: "";
+}
+
+.bg-leather-header::after {
+  inset-block-end: 4px;
+}
+
+.bg-leather-footer::before {
+  inset-block-start: 5px;
+}
+
+@media (forced-colors: active) {
+  .bg-leather-header,
+  .bg-leather-footer {
+    background-image: none;
+  }
+
+  .bg-leather-header::after,
+  .bg-leather-footer::before {
+    content: none;
+  }
 }
 
 ::selection {
