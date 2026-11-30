@@ -150,19 +150,19 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
     return (
       <Link key={item.id} href={item.id === "store" ? "/admin/settings" : `/admin/settings?section=${item.id}`}
         prefetch={false} aria-current={active ? "page" : undefined}
-        className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-accent ${active ? "bg-primary text-white" : "hover:bg-background"}`}>
+        className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent ${active ? "bg-primary text-white" : "hover:bg-background"}`}>
         <Icon size={16} aria-hidden="true" />{item.label}
       </Link>
     );
   });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7">
+    <div className="mx-auto max-w-6xl space-y-6">
       <header className="border-b border-border pb-5">
         <h1 className="font-serif text-3xl font-semibold tracking-tight sm:text-4xl">Settings</h1>
         <p className="mt-2 text-sm text-muted">Manage your store, checkout and administration.</p>
       </header>
-      <div className="grid min-w-0 items-start gap-7 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[12rem_minmax(0,1fr)]">
         <details key={section.id} className="rounded-lg border border-border bg-card lg:hidden">
           <summary className="flex cursor-pointer items-center justify-between gap-3 p-3 text-sm font-semibold marker:content-none focus-visible:outline-2 focus-visible:outline-accent">
             <span><span className="sr-only">Settings category. Current selection </span>{section.label}</span>

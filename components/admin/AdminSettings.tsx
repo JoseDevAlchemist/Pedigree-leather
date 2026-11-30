@@ -7,7 +7,7 @@ import { saveSettingsAction } from "@/lib/actions/settings";
 import { settingsSections } from "@/lib/settings-sections";
 import type { SettingKey, SettingsValues } from "@/lib/settings-schema";
 
-const inputClass = "mt-1.5 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const inputClass = "mt-1.5 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function AdminSettings({ section, initialValues, initialVersion, rateUpdated, brandingBase, stkConfigured, notificationProviders }: {
   section: string;
@@ -64,11 +64,11 @@ export function AdminSettings({ section, initialValues, initialVersion, rateUpda
   }
 
   return (
-    <form onSubmit={save} aria-busy={saving} className="space-y-6">
+    <form onSubmit={save} aria-busy={saving} className="space-y-5">
       {config.groups?.map(group => (
-        <fieldset key={group.title} disabled={saving} className="min-w-0 rounded-lg border border-border bg-card p-4 sm:p-6">
+        <fieldset key={group.title} disabled={saving} className="min-w-0 rounded-lg border border-border bg-card p-4">
           <legend className="px-2 font-serif text-xl font-semibold">{group.title}</legend>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {group.fields.map(([key, label, kind = "text"]) => {
               const value = values[key];
               const update = (next: SettingsValues[SettingKey]) => setValues(current => ({ ...current, [key]: next }));
@@ -142,10 +142,10 @@ export function AdminSettings({ section, initialValues, initialVersion, rateUpda
         </fieldset>
       ))}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={!dirty || saving} className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={!dirty || saving} className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
           {saving ? "Saving…" : "Save changes"}
         </button>
-        <button type="button" disabled={!dirty || saving} className="rounded-md border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+        <button type="button" disabled={!dirty || saving} className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50"
           onClick={() => { setValues(saved); setFiles({}); setFileRevision(revision => revision + 1); setStatus(undefined); }}>
           Reset
         </button>

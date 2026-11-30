@@ -79,7 +79,7 @@ export function AngleSwiper({
         style={{ cursor: reduceMotion ? "default" : "grab" }}
         role="group"
         aria-roledescription="carousel"
-        className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-2xl bg-card select-none"
+        className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-lg bg-card select-none"
         aria-label={`${productName} in ${color.name}, ${angleSpoken(angle)} view`}
       >
         {/* Keyed on colour and angle so a change fades rather than swaps. The
@@ -123,7 +123,7 @@ export function AngleSwiper({
 
       {/* Controls. Visible at every size — the drag is the fast path on a phone,
           the buttons are the reliable one. */}
-      <div className="mt-4 flex items-center justify-between gap-4">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <AngleDots
           activeIndex={angleIndex}
           angles={angles}

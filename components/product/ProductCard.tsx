@@ -144,13 +144,13 @@ export function ProductCard({ product, className = "", priority = false, showDis
       initial="rest"
       whileHover={reduceMotion ? undefined : "hover"}
       transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-      className={`group relative flex min-w-0 flex-col rounded-2xl bg-card shadow-card ${className}`}
+      className={`group relative flex min-w-0 flex-col rounded-lg ${className}`}
     >
       {/* First in the DOM so the shadow paints behind everything else here. */}
       <motion.span
         aria-hidden="true"
         variants={reduceMotion ? cardVariants : liftVariants}
-        className="pointer-events-none absolute inset-0 rounded-2xl shadow-card-lift"
+        className="pointer-events-none absolute inset-0 rounded-lg ring-1 ring-primary/15"
       />
 
       {/* Image well. A plain div, deliberately: see the note in
@@ -162,7 +162,7 @@ export function ProductCard({ product, className = "", priority = false, showDis
           `ProductImage` gave this div a height of zero and collapsed the card. */}
       <div
         ref={imageRef}
-        className="relative group aspect-[5/4] sm:aspect-square overflow-hidden rounded-2xl"
+        className="relative group aspect-[5/4] sm:aspect-square overflow-hidden rounded-lg"
         style={{ boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.06)" }}
       >
         <AnimatePresence initial={false} mode="sync">
@@ -203,7 +203,7 @@ export function ProductCard({ product, className = "", priority = false, showDis
           disabled={soldOut}
           onClick={handleQuickAdd}
           aria-label={`Add ${product.name} to cart`}
-          className="absolute top-2 right-2 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-white/90 p-2 text-foreground shadow-md transition-[opacity,background-color,transform] duration-200 ease-out opacity-100 hover:bg-white active:scale-95 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-45 sm:top-3 sm:right-3"
+          className="absolute top-2 right-2 z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-card p-2 text-foreground transition-[opacity,background-color,transform] duration-200 ease-out opacity-100 hover:bg-background active:scale-95 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-45 sm:top-3 sm:right-3"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" />
           <span className="sr-only">{`Add ${product.name} to cart`}</span>
@@ -230,10 +230,10 @@ export function ProductCard({ product, className = "", priority = false, showDis
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 px-2 pt-2 pb-2 sm:gap-2.5 sm:px-4 sm:pt-3.5 sm:pb-5">
+      <div className="flex flex-1 flex-col gap-1.5 pt-2 pb-3 sm:gap-2 sm:pt-3 sm:pb-4">
         <AngleDots activeIndex={angleIndex} angles={product.angles} align="start" />
 
-        <h3 className="mt-0.5 font-serif text-sm leading-snug [overflow-wrap:anywhere] font-semibold tracking-tight text-foreground sm:text-lg">
+        <h3 className="mt-0.5 font-serif text-base leading-snug [overflow-wrap:anywhere] font-semibold tracking-tight text-foreground sm:text-xl">
           {product.name}
         </h3>
 
@@ -303,7 +303,7 @@ export function ProductCard({ product, className = "", priority = false, showDis
             stepManually(-1);
           }
         }}
-        className="absolute inset-0 z-[1] touch-pan-y rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="absolute inset-0 z-[1] touch-pan-y rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="sr-only">
           {`${product.name}, ${formatPrice(product.basePrice)}. View details.`}

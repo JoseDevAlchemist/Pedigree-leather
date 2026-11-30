@@ -71,7 +71,7 @@ export function ProductFilters({
       <div
         role="group"
         aria-label="Filter by type"
-        className="inline-flex rounded-full border border-border bg-card p-1"
+        className="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-border bg-card p-1"
       >
         {CHIPS.map((chip) => {
           const active = current === chip.value;
@@ -82,7 +82,7 @@ export function ProductFilters({
               type="button"
               aria-pressed={active}
               onClick={() => setParams({ category: chip.value })}
-              className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 active
                   ? "bg-primary text-background"
                   : "text-muted hover:bg-primary/8 hover:text-foreground"
@@ -188,7 +188,7 @@ function SearchInput({
           }
         }}
         placeholder="Search products"
-        className="h-10 w-full rounded-full border border-border bg-card pr-9 pl-4 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted/60 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="h-11 w-full rounded-md border border-border bg-card pr-9 pl-4 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted/60 focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
 
       {draft ? (

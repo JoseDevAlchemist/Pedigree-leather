@@ -167,7 +167,7 @@ export function AdminOrdersList({
                 placeholder="Search by order #, name, phone…"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full sm:w-64 rounded-lg border border-border bg-background pl-10 pr-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="min-h-11 w-full rounded-md sm:w-64 border border-border bg-background pl-10 pr-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
           </form>
@@ -176,7 +176,7 @@ export function AdminOrdersList({
           <select
             value={status}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="min-h-11 rounded-md border border-border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -188,7 +188,7 @@ export function AdminOrdersList({
       </div>
 
       {/* Orders table */}
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {loading && orders.length === 0 ? (
           <div className="flex h-64 items-center justify-center">
             <Loader2 className="size-8 text-primary animate-spin" />
@@ -238,7 +238,7 @@ export function AdminOrdersList({
                   {orders.map((order) => (
                     <tr
                       key={order.id}
-                      className="hover:bg-muted/50 transition-colors"
+                      className="hover:bg-primary/5 transition-colors"
                     >
                       <td className="py-3 px-4">
                         <Link
@@ -282,7 +282,7 @@ export function AdminOrdersList({
                       <td className="py-3 px-4 text-right">
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           View
                         </Link>
@@ -295,7 +295,7 @@ export function AdminOrdersList({
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2">
                 <p className="text-sm text-muted">
                   Page {page} of {totalPages}
                 </p>
@@ -303,7 +303,7 @@ export function AdminOrdersList({
                   <button
                     onClick={() => handlePageChange(page - 1)}
                     disabled={page === 1 || loading}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-sm text-foreground hover:bg-background/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-sm text-foreground hover:bg-background/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Previous page"
                   >
                     <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
@@ -311,7 +311,7 @@ export function AdminOrdersList({
                   <button
                     onClick={() => handlePageChange(page + 1)}
                     disabled={page === totalPages || loading}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-sm text-foreground hover:bg-background/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-sm text-foreground hover:bg-background/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 disabled:cursor-not-allowed"
                     aria-label="Next page"
                   >
                     <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />

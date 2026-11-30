@@ -146,8 +146,8 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border border-border bg-card">
-        <table className="w-full min-w-[46rem] border-collapse text-sm">
+      <div className="max-w-full overflow-x-auto rounded-lg border border-border bg-card">
+        <table className="w-full min-w-[42rem] border-collapse text-sm">
           <caption className="sr-only">
             Products. Discount, featured and active can be edited in place. Stock
             is the total across colours and is edited on the product form.
@@ -181,7 +181,7 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
                       onClick={() => toggleSort(column.key)}
                     />
                   ) : (
-                    <span className="text-xs font-semibold tracking-wide text-muted uppercase">
+                    <span className="text-xs font-semibold text-muted">
                       {column.label}
                     </span>
                   )}
@@ -189,7 +189,7 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
               ))}
 
               <th scope="col" className="px-4 py-3 text-right">
-                <span className="text-xs font-semibold tracking-wide text-muted uppercase">
+                <span className="text-xs font-semibold text-muted">
                   Website
                 </span>
               </th>
@@ -482,7 +482,7 @@ function IconButton({
   destructive?: boolean;
   children: React.ReactNode;
 }) {
-  const className = `inline-flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+  const className = `inline-flex size-11 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
     destructive
       ? "text-muted hover:bg-primary/10 hover:text-primary"
       : "text-muted hover:bg-primary/8 hover:text-foreground"
@@ -521,7 +521,7 @@ function SortButton({
       type="button"
       onClick={onClick}
       aria-label={`Sort by ${label}`}
-      className={`inline-flex cursor-pointer items-center gap-1 text-xs font-semibold tracking-wide uppercase transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      className={`inline-flex cursor-pointer items-center gap-1 text-xs font-semibold transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         align === "right" ? "flex-row-reverse" : ""
       } ${active ? "text-foreground" : "text-muted"}`}
     >

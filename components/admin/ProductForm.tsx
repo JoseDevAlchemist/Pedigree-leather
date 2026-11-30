@@ -566,9 +566,9 @@ export function ProductForm({
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-4xl pb-28">
-      <div className="flex flex-col gap-8">
-        <fieldset className="flex flex-col gap-4">
-          <legend className="font-serif text-lg font-semibold tracking-tight text-foreground">
+      <div className="flex flex-col gap-6">
+        <fieldset className="flex min-w-0 flex-col gap-4 border-t border-border pt-4">
+          <legend className="pr-3 font-serif text-xl font-semibold tracking-tight text-foreground">
             The basics
           </legend>
 
@@ -670,12 +670,12 @@ export function ProductForm({
           </Field>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="font-serif text-lg font-semibold tracking-tight text-foreground">
+        <fieldset className="flex min-w-0 flex-col gap-4 border-t border-border pt-4">
+          <legend className="pr-3 font-serif text-xl font-semibold tracking-tight text-foreground">
             Price and stock
           </legend>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-3">
             <Field label="Price (KES)" htmlFor="basePrice" error={errors.basePrice} required>
               <input
                 id="basePrice"
@@ -749,8 +749,8 @@ export function ProductForm({
           </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-4">
-          <legend className="font-serif text-lg font-semibold tracking-tight text-foreground">
+        <fieldset className="flex min-w-0 flex-col gap-4 border-t border-border pt-4">
+          <legend className="pr-3 font-serif text-xl font-semibold tracking-tight text-foreground">
             Colours
           </legend>
 
@@ -790,7 +790,7 @@ export function ProductForm({
               type="button"
               disabled={isUploadingImages || isSaving}
               onClick={addColor}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Plus size={16} strokeWidth={2} aria-hidden="true" />
               Add colour
@@ -806,8 +806,8 @@ export function ProductForm({
       {/* Sticky, because the colour section is long and the Save button must not be
           something you have to scroll back up to find after editing the fifth
           photograph of the third colourway. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
           <p className="hidden text-xs text-muted sm:block">
             {colors.length} {colors.length === 1 ? "colour" : "colours"} ·{" "}
             {colors.reduce(
@@ -820,7 +820,7 @@ export function ProductForm({
           <div className="ml-auto flex items-center gap-2">
             <a
               href="/admin/products"
-              className="inline-flex h-10 items-center rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Cancel
             </a>
@@ -828,7 +828,7 @@ export function ProductForm({
             <button
               type="submit"
               disabled={isSaving || isUploadingImages}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold tracking-wide text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold tracking-wide text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? (
                 <>
@@ -926,7 +926,7 @@ function ColorBlock({
     <motion.div
       layout={!reduceMotion}
       transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-      className="rounded-xl border border-border bg-card p-4"
+      className="rounded-lg border border-border bg-card p-3 sm:p-4"
     >
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
@@ -1004,7 +1004,7 @@ function ColorBlock({
             href={labelHref}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-10 items-center rounded-full border border-border px-4 text-sm font-semibold text-foreground hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-foreground hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Print label
           </a>
@@ -1318,7 +1318,7 @@ function Switch({
 
 /** One place that decides what an input looks like, so every field matches. */
 function inputClass(hasError: boolean): string {
-  return `h-10 w-full rounded-lg border bg-card px-3 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+  return `min-h-11 w-full rounded-md border bg-card px-3 text-sm text-foreground transition-colors duration-150 ease-out placeholder:text-muted/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
     hasError ? "border-primary" : "border-border focus:border-primary"
   }`;
 }

@@ -90,7 +90,7 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/products/new"
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold tracking-wide text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold tracking-wide text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           Add product
           <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -98,14 +98,14 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Product stat cards */}
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3 xl:grid-cols-5">
         {productCards.map((card) => {
           const Icon = card.icon;
 
           return (
             <div
               key={card.label}
-              className={`rounded-xl border bg-card p-4 ${
+              className={`min-w-0 border border-transparent bg-card p-3 ${
                 card.tone === "alert"
                   ? "border-primary/40"
                   : card.tone === "warn"
@@ -129,7 +129,7 @@ export default async function AdminDashboardPage() {
                 {card.label}
               </dt>
               <dd
-                className={`mt-2 font-serif text-3xl font-semibold tabular-nums ${
+                className={`mt-1 wrap-anywhere font-serif text-2xl font-semibold tabular-nums ${
                   card.tone === "alert"
                     ? "text-primary"
                     : card.tone === "warn"
@@ -160,7 +160,7 @@ export default async function AdminDashboardPage() {
 
         <Link
           href="/admin/orders"
-          className="inline-flex h-11 items-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold tracking-wide text-primary transition-colors duration-150 ease-out hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          className="inline-flex h-11 items-center gap-2 rounded-md border border-primary px-5 text-sm font-semibold tracking-wide text-primary transition-colors duration-150 ease-out hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           View all orders
           <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
@@ -168,7 +168,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Order stat cards */}
-      <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
         {orderCards.map((card) => {
           const Icon = card.icon;
 
@@ -176,7 +176,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={card.label}
               href={card.href}
-              className={`rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 ${
+              className={`min-w-0 border border-transparent bg-card p-3 transition-colors hover:bg-primary/5 ${
                 card.tone === "alert"
                   ? "border-primary/40"
                   : card.tone === "warn"
@@ -199,7 +199,7 @@ export default async function AdminDashboardPage() {
                 />
                 {card.label}
               </dt>
-              <dd className="mt-2 font-serif text-3xl font-semibold tabular-nums text-foreground">
+              <dd className="mt-1 wrap-anywhere font-serif text-2xl font-semibold tabular-nums text-foreground">
                 {card.value}
               </dd>
             </Link>
@@ -214,7 +214,7 @@ export default async function AdminDashboardPage() {
             Recent orders
           </h3>
 
-          <div className="mt-3 rounded-xl border border-border bg-card overflow-hidden">
+          <div className="mt-3 max-w-full overflow-x-auto rounded-lg border border-border bg-card">
             <table className="w-full" role="table">
               <thead>
                 <tr className="border-b border-border bg-background/50">
@@ -228,7 +228,7 @@ export default async function AdminDashboardPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {orderStats.recentOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-muted/50 transition-colors">
+                  <tr key={order.id} className="hover:bg-primary/5 transition-colors">
                     <td className="py-3 px-4">
                       <Link
                         href={`/admin/orders/${order.id}`}

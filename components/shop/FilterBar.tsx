@@ -313,7 +313,7 @@ export function FilterBar({ availableColors, filters }: FilterBarProps) {
   return (
     <>
       <aside className="hidden lg:block" aria-label="Product filters">
-        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-card">
+        <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto border-r border-border pr-4">
           <div className="mb-5 flex items-center justify-between gap-3">
             <h2 className="font-serif text-xl font-semibold tracking-tight text-foreground">
               Filters
@@ -345,7 +345,7 @@ export function FilterBar({ availableColors, filters }: FilterBarProps) {
           onClick={() => setIsMobileOpen(true)}
           aria-expanded={isMobileOpen}
           aria-controls="product-filter-drawer"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-card transition-colors duration-150 ease-out hover:border-primary/40 hover:text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out hover:border-primary/40 hover:text-primary active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <SlidersHorizontal size={17} strokeWidth={2} aria-hidden="true" />
           Filters
@@ -427,7 +427,7 @@ export function FilterBar({ availableColors, filters }: FilterBarProps) {
                 <button
                   type="button"
                   onClick={closeMobile}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-background transition-colors duration-150 ease-out hover:bg-primary-deep active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {isPending ? "Updating…" : "Show results"}
                 </button>

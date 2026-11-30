@@ -83,7 +83,7 @@ export default async function LegalPage({ params }: Props) {
         : isTerms ? <LegalMarkdown content={termsIntroduction} />
         : <p><strong>Effective date:</strong> {effectiveDate}</p>}
       {isTerms && sections.length > 0 && (
-        <nav aria-label="On this page" className="rounded-lg border border-border bg-card p-4 sm:p-5">
+        <nav aria-label="On this page" className="border-y border-border py-4">
           <p className="font-semibold">On this page</p>
           <ol className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             {sections.map(section => (
@@ -94,7 +94,7 @@ export default async function LegalPage({ params }: Props) {
       )}
       {sections.map(section => (
         <section key={section.id} className="space-y-4" aria-labelledby={section.id}>
-          <h2 id={section.id} className="scroll-mt-28 pt-3 font-serif text-2xl font-semibold sm:text-3xl">{section.title}</h2>
+          <h2 id={section.id} className="scroll-mt-28 border-t border-border pt-4 font-serif text-2xl font-semibold sm:text-3xl">{section.title}</h2>
           <LegalMarkdown content={section.content} />
         </section>
       ))}
@@ -110,7 +110,7 @@ function LegalDocument({ title, children }: { title: string; children: ReactNode
   return (
     <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 md:px-8 md:py-16">
       <h1 className="font-serif text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">{title}</h1>
-      <article className="mt-8 space-y-5 leading-relaxed [&_h2]:pt-3 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:pt-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
+      <article className="mt-6 max-w-[70ch] space-y-5 wrap-anywhere leading-7 [&_h2]:pt-3 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:pt-2 [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
         {children}
       </article>
     </main>

@@ -124,8 +124,8 @@ export function CartDrawer() {
             }
             transition={ENTER_SPRING}
           >
-            <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-5">
-              <h2 className="font-serif text-xl font-semibold tracking-tight text-foreground">
+            <header className="flex h-16 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-5">
+              <h2 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
                 Cart{" "}
                 <span className="font-sans text-sm font-medium tabular-nums text-muted">
                   ({totalItems} {totalItems === 1 ? "item" : "items"})
@@ -163,14 +163,14 @@ export function CartDrawer() {
                             : { opacity: 0, transition: { duration: 0.15 } }
                         }
                         transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
-                        className="flex gap-4 py-4"
+                        className="flex gap-3 py-4"
                       >
                         <CartLineThumbnail image={item.image} hex={item.colorHex} />
 
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
-                          <div className="flex items-start justify-between gap-3">
+                          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-foreground">
+                              <p className="wrap-anywhere text-sm font-semibold text-foreground">
                                 {item.name}
                               </p>
                               <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
@@ -188,7 +188,7 @@ export function CartDrawer() {
                             </p>
                           </div>
 
-                          <div className="flex items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <QuantityStepper
                               size="sm"
                               value={item.quantity}
@@ -208,7 +208,7 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => removeItem(item.productId, item.colorId, item.sizeId)}
-                              className="cursor-pointer rounded-full px-2 py-1.5 text-xs font-medium text-muted underline underline-offset-4 transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                              className="cursor-pointer rounded-md px-2 py-2.5 text-xs font-medium text-muted underline underline-offset-4 transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                             >
                               Remove
                             </button>
@@ -219,7 +219,7 @@ export function CartDrawer() {
                   </AnimatePresence>
                 </ul>
 
-                <footer className="shrink-0 border-t border-border px-5 py-4">
+                <footer className="shrink-0 border-t border-border bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm text-muted">Subtotal</span>
                     <span className="font-serif text-2xl font-semibold tabular-nums text-foreground">
@@ -233,7 +233,7 @@ export function CartDrawer() {
                   <button
                     type="button"
                     onClick={handleCheckout}
-                    className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-primary text-sm font-semibold tracking-wide text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:bg-muted/50 disabled:text-background"
+                    className="mt-3 flex h-12 w-full cursor-pointer items-center justify-center rounded-md bg-primary text-sm font-semibold tracking-wide text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:bg-muted/50 disabled:text-background"
                     disabled={items.length === 0}
                   >
                     Checkout
@@ -303,7 +303,7 @@ function EmptyCart({ onClose }: { onClose: () => void }) {
       </span>
 
       <div className="space-y-1.5">
-        <p className="font-serif text-xl font-semibold tracking-tight text-foreground">
+        <p className="font-serif text-2xl font-semibold tracking-tight text-foreground">
           Your cart is empty
         </p>
         <p className="max-w-[26ch] text-pretty leading-relaxed text-muted">
@@ -314,7 +314,7 @@ function EmptyCart({ onClose }: { onClose: () => void }) {
       <Link
         href="/category/bags"
         onClick={onClose}
-        className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Browse bags
       </Link>

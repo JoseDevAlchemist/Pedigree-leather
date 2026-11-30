@@ -265,7 +265,7 @@ export default function CheckoutPage() {
 
   return (
     <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-      <header className="mb-8">
+      <header className="mb-6 border-b border-border pb-5">
         <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Checkout
         </h1>
@@ -274,12 +274,12 @@ export default function CheckoutPage() {
 
       <form onSubmit={(event) => void handleSubmit(onValid)(event)} noValidate className="space-y-8">
         {/* Mobile: form first, summary below. Desktop: two columns */}
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Form section - 7 cols on desktop, full width on mobile */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {/* Section 1: Your details */}
             <section className="space-y-4">
-              <h2 className="font-sans text-lg font-semibold tracking-wide uppercase text-foreground">
+              <h2 className="font-serif text-2xl font-semibold text-foreground">
                 Your details
               </h2>
 
@@ -388,7 +388,7 @@ export default function CheckoutPage() {
 
             {/* Section 2: Delivery */}
             <section className="space-y-4">
-              <h2 className="font-sans text-lg font-semibold tracking-wide uppercase text-foreground">
+              <h2 className="font-serif text-2xl font-semibold text-foreground">
                 Delivery
               </h2>
 
@@ -396,7 +396,7 @@ export default function CheckoutPage() {
               {shopConfig.preparationTime && <p className="text-sm text-muted">Estimated preparation time · {shopConfig.preparationTime}</p>}
               <div className="grid gap-4" role="radiogroup" aria-label="Delivery method">
                 {/* Delivery option */}
-                {shopConfig.deliveryEnabled && <label className="relative cursor-pointer">
+                {shopConfig.deliveryEnabled && <label className="relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
                   <input
                     {...register("deliveryMethod")}
                     type="radio"
@@ -406,7 +406,7 @@ export default function CheckoutPage() {
                   />
                   <div
                     className={`
-                      relative flex items-start gap-3 rounded-xl border-2 p-4 transition-all duration-200
+                      relative flex items-start gap-3 rounded-md border p-3 transition-colors duration-200
                       ${deliveryMethod === "delivery"
                         ? "border-primary bg-primary/5"
                         : "border-border hover:border-primary/40"}
@@ -433,7 +433,7 @@ export default function CheckoutPage() {
 
                 {/* Pickup option */}
                 {shopConfig.pickupAvailable && (
-                  <label className="relative cursor-pointer">
+                  <label className="relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
                     <input
                       {...register("deliveryMethod")}
                       type="radio"
@@ -443,7 +443,7 @@ export default function CheckoutPage() {
                     />
                     <div
                       className={`
-                        relative flex items-start gap-3 rounded-xl border-2 p-4 transition-all duration-200
+                        relative flex items-start gap-3 rounded-md border p-3 transition-colors duration-200
                         ${deliveryMethod === "pickup"
                           ? "border-primary bg-primary/5"
                           : "border-border hover:border-primary/40"}
@@ -566,20 +566,9 @@ export default function CheckoutPage() {
           </div>
 
           {/* Order Summary - sticky on desktop, below form on mobile */}
-          <div className="lg:col-span-5">
-            <div
-              className={`
-                space-y-4 rounded-xl border border-border bg-card p-5
-                ${/* sticky on desktop */ ""}
-              `}
-              style={{
-                position: "sticky",
-                top: "calc(var(--navbar-height, 0px) + 2rem)",
-                maxHeight: "calc(100vh - var(--navbar-height, 0px) - 4rem)",
-                overflowY: "auto",
-              }}
-            >
-              <h2 className="font-sans text-lg font-semibold tracking-wide uppercase text-foreground">
+          <div className="min-w-0 lg:col-span-5">
+            <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-5 lg:sticky lg:top-[calc(var(--navbar-height,0px)+2rem)] lg:max-h-[calc(100dvh-var(--navbar-height,0px)-4rem)] lg:overflow-y-auto">
+              <h2 className="font-serif text-2xl font-semibold text-foreground">
                 Order summary
               </h2>
 
@@ -676,7 +665,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold tracking-wide text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:bg-muted/50 disabled:text-background"
+                className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold tracking-wide text-background transition-colors duration-200 ease-out hover:bg-primary-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:bg-muted/50 disabled:text-background"
               >
                 {isSubmitting ? (
                   <>

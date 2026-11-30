@@ -29,7 +29,7 @@ export default async function SearchPage({
       <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-20 lg:px-8">
         {query ? (
           <>
-            <h1 className="mb-6 font-serif text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="mb-5 wrap-anywhere font-serif text-3xl font-semibold tracking-tight text-foreground">
               Search results for &apos;{query}&apos; ({results.length}{" "}
               {results.length === 1 ? "item" : "items"})
             </h1>
@@ -37,8 +37,8 @@ export default async function SearchPage({
             {results.length > 0 ? (
               <ProductGrid products={results} />
             ) : (
-              <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center">
-                <p className="mx-auto max-w-md text-pretty text-muted">
+              <div className="border-y border-border py-8 sm:py-10">
+                <p className="max-w-md text-pretty text-muted">
                   No results found for &apos;{query}&apos;. Try searching for
                   &apos;brown&apos; or &apos;bag&apos;.
                 </p>
@@ -46,7 +46,7 @@ export default async function SearchPage({
             )}
           </>
         ) : (
-          <div className="rounded-2xl border border-border bg-card px-6 py-14 text-center">
+          <div className="border-y border-border py-8 sm:py-10">
             <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
               Search
             </h1>

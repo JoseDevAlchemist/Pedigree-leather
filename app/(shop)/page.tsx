@@ -59,14 +59,14 @@ async function Catalogue() {
   }
 
   return (
-    <div className="space-y-10 sm:space-y-14">
+    <div className="space-y-10 sm:space-y-12">
       <section aria-labelledby="featured-products">
-        <h2 id="featured-products" className="mb-4 font-serif text-2xl font-semibold sm:text-3xl">Featured Products</h2>
+        <h2 id="featured-products" className="mb-4 border-t border-border pt-4 font-serif text-2xl font-semibold sm:text-3xl">Featured Products</h2>
         <ProductGrid products={[...featured.values()]} />
       </section>
       {sections.filter(({ products }) => products.length > 0).map(({ href, label, products }) => (
         <section key={href} aria-label={label}>
-          <div className="mb-4 flex items-baseline justify-between gap-4">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-4">
             <h2 className="font-serif text-2xl font-semibold sm:text-3xl">{label}</h2>
             <Link href={href} className="text-sm font-semibold text-primary underline underline-offset-4">
               View all {label.toLowerCase()}
@@ -84,7 +84,7 @@ export default async function Home() {
   return (
     <main id="main" className="flex-1">
       <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8">
-        <header className="max-w-3xl">
+        <header className="max-w-3xl text-balance">
           <h1 className="font-serif text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             {storefrontBrandCopy(settings.hero_title) || "Our Catalogue"}
           </h1>

@@ -66,18 +66,18 @@ export default async function CategoryPage({
   return (
     <main id="main" className="flex-1">
       <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-20 lg:px-8">
-        <h1 className="mb-4 font-serif text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="mb-5 border-b border-border pb-3 font-serif text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {category.name}
         </h1>
 
         {children.length > 0 ? (
           <nav aria-label={`${category.name} subcategories`} className="mb-6">
-            <ul className="flex flex-wrap gap-4 text-sm font-medium text-muted">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-muted">
               {children.map((child) => (
                 <li key={child.id}>
                   <Link
                     href={`/category/${child.slug}`}
-                    className="transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     {child.name}
                   </Link>

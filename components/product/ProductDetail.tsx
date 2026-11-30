@@ -178,10 +178,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
           All {categoryName}
         </Link>
 
-        <div className="mt-4 grid gap-8 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+        <div className="mt-4 grid items-start gap-6 md:grid-cols-2 md:gap-8 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
           {/* Image. Sticky on desktop so every view stays reachable while the
               shopper reads. */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div
               ref={morphRef}
               /* Hidden only for the frame between commit and measurement, which
@@ -189,7 +189,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
               style={{ visibility: hasArrived ? "visible" : "hidden" }}
             >
               <div>
-                <div className="relative overflow-hidden rounded-2xl">
+                <div className="relative overflow-hidden rounded-lg">
                   <AngleSwiper
                     productName={product.name}
                     color={color}
@@ -220,7 +220,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
               ease: "easeOut",
               delay: reduceMotion ? 0 : 0.08,
             }}
-            className="flex flex-col gap-6 lg:pt-1"
+            className="flex min-w-0 flex-col gap-5 lg:pt-1"
           >
             <header>
               <h1 className="text-pretty font-serif text-4xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -271,7 +271,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
               </label>
             )}
 
-            <div className="flex w-full flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex w-full flex-col gap-4 border-t border-border pt-6 xl:flex-row xl:items-center xl:justify-between">
               {!soldOut && stock > 0 && (
                 <QuantityStepper
                   value={quantity}

@@ -142,7 +142,7 @@ export function AdminSidebar({
                   href={link.href}
                   onClick={onClose}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                  className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
                     active
                       ? "bg-primary/10 text-accent"
                       : "text-background/70 hover:bg-background/5 hover:text-background"
@@ -160,7 +160,7 @@ export function AdminSidebar({
       <div className="shrink-0 border-t border-background/10 p-3">
         {email ? (
           <>
-            <p className="mb-2 truncate px-3 text-xs text-background/50" title={email}>
+            <p className="mb-2 truncate px-3 text-xs text-background/75" title={email}>
               {email}
             </p>
             {role && (
@@ -180,7 +180,7 @@ export function AdminSidebar({
           type="button"
           onClick={signOut}
           disabled={isSigningOut}
-          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm font-medium text-background/70 transition-colors duration-150 ease-out hover:bg-background/5 hover:text-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-3 text-sm font-medium text-background/70 transition-colors duration-150 ease-out hover:bg-background/5 hover:text-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           <LogOut size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
           {isSigningOut ? "Signing out…" : "Sign out"}
@@ -193,7 +193,7 @@ export function AdminSidebar({
     <>
       {/* Desktop rail. `hidden md:flex` rather than a JS media query, so it is in
           the first paint and there is no flash of a page with no navigation. */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-charcoal md:flex">
+      <aside className="hidden w-52 shrink-0 lg:w-56 flex-col bg-primary-deep md:flex">
         <div className="flex h-16 shrink-0 items-center gap-3 px-5">
           <BrandMark />
           <Wordmark className="text-lg" />
@@ -220,7 +220,7 @@ export function AdminSidebar({
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="absolute inset-y-0 left-0 flex w-[min(17rem,85vw)] flex-col bg-charcoal"
+              className="absolute inset-y-0 left-0 flex w-[min(17rem,85vw)] flex-col bg-primary-deep"
               initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
               animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
               exit={

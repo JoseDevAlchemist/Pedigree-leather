@@ -209,7 +209,7 @@ export function AdminOrderDetail({ order }: { order: Order }) {
   ) : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-5">
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -222,7 +222,7 @@ export function AdminOrderDetail({ order }: { order: Order }) {
             </svg>
             Back to orders
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
               Order #{order.order_number}
             </h1>
@@ -242,16 +242,16 @@ export function AdminOrderDetail({ order }: { order: Order }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
         {/* Main content */}
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-5">
           {/* Status Timeline */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Status Timeline
             </h2>
 
-            <div className="relative flex flex-col gap-6">
+            <div className="relative flex min-w-0 flex-col gap-5">
               {/* Continuous connector sits under the circles, whose centres are at 1rem. */}
               <div
                 className="absolute top-4 bottom-4 left-4 w-0.5 bg-border"
@@ -290,8 +290,8 @@ export function AdminOrderDetail({ order }: { order: Order }) {
           </section>
 
           {/* Customer & Delivery Info */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Customer & Delivery
             </h2>
 
@@ -302,18 +302,18 @@ export function AdminOrderDetail({ order }: { order: Order }) {
                   Customer
                 </h3>
                 <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt className="text-muted">Name</dt>
                     <dd className="font-medium text-foreground">{order.customer_name}</dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt className="text-muted">Phone</dt>
                     <dd className="font-medium text-foreground">{order.customer_phone}</dd>
                   </div>
                   {order.customer_email && (
-                    <div className="flex justify-between">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                       <dt className="text-muted">Email</dt>
-                      <dd className="font-medium text-foreground">{order.customer_email}</dd>
+                      <dd className="wrap-anywhere font-medium text-foreground">{order.customer_email}</dd>
                     </div>
                   )}
                 </dl>
@@ -325,18 +325,18 @@ export function AdminOrderDetail({ order }: { order: Order }) {
                   {isDelivery ? "Delivery" : "Pickup"}
                 </h3>
                 <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                     <dt className="text-muted">Method</dt>
                     <dd className="font-medium text-foreground capitalize">{order.delivery_method}</dd>
                   </div>
                   {isDelivery && order.delivery_address && (
-                    <div className="flex justify-between">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                       <dt className="text-muted">Address</dt>
-                      <dd className="font-medium text-foreground max-w-xs truncate">{order.delivery_address}</dd>
+                      <dd className="font-medium text-foreground max-w-xs wrap-anywhere">{order.delivery_address}</dd>
                     </div>
                   )}
                   {!isDelivery && (
-                    <div className="flex justify-between">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                       <dt className="text-muted">Location</dt>
                       <dd className="font-medium text-foreground">Rosslyn Luxury Mall, Annex 2, Shop RLM 48</dd>
                     </div>
@@ -347,8 +347,8 @@ export function AdminOrderDetail({ order }: { order: Order }) {
           </section>
 
           {/* Order Items */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Items
             </h2>
 
@@ -390,13 +390,13 @@ export function AdminOrderDetail({ order }: { order: Order }) {
           </section>
 
           {/* Order Totals */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Totals
             </h2>
 
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">Subtotal</dt>
                 <dd className="font-medium tabular-nums text-foreground">{formatPrice(order.subtotal)}</dd>
               </div>
@@ -408,7 +408,7 @@ export function AdminOrderDetail({ order }: { order: Order }) {
                 </div>
               )}
 
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">{isDelivery ? "Delivery" : "Pickup"}</dt>
                 <dd className="font-medium tabular-nums text-foreground">
                   {order.delivery_fee === 0 ? <span className="text-emerald-600">Free</span> : formatPrice(order.delivery_fee)}
@@ -425,17 +425,17 @@ export function AdminOrderDetail({ order }: { order: Order }) {
           </section>
 
           {/* Payment Info */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Payment
             </h2>
 
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">Method</dt>
                 <dd className="font-medium text-foreground capitalize">{order.payment_method?.replace("_", " ") || "\u2014"}</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">Status</dt>
                 <dd className="font-medium tabular-nums text-emerald-600">
                   {order.payment_status === "pending" ? "Awaiting payment" : order.payment_status === "paid" ? "Paid" : "Failed"}
@@ -450,7 +450,7 @@ export function AdminOrderDetail({ order }: { order: Order }) {
                 </div>
               )}
               {order.paid_at && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                   <dt className="text-muted">Paid at</dt>
                   <dd className="text-right tabular-nums text-foreground">
                     {new Date(order.paid_at).toLocaleString("en-KE", {
@@ -465,8 +465,8 @@ export function AdminOrderDetail({ order }: { order: Order }) {
 
           {/* Notes */}
           {order.notes && (
-            <section className="rounded-xl border border-border bg-card p-5">
-              <h2 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+            <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+              <h2 className="mb-3 font-serif text-xl font-semibold text-foreground">
                 Customer Notes
               </h2>
               <p className="text-sm text-muted whitespace-pre-wrap">{order.notes}</p>
@@ -477,8 +477,8 @@ export function AdminOrderDetail({ order }: { order: Order }) {
         {/* Sidebar - Order Summary & Actions */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           {/* Quick Actions */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h3 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Quick Actions
             </h3>
 
@@ -523,12 +523,12 @@ export function AdminOrderDetail({ order }: { order: Order }) {
           )}
 
           {/* Order Meta */}
-          <section className="rounded-xl border border-border bg-card p-5">
-            <h3 className="font-sans text-sm font-semibold tracking-wide uppercase text-foreground mb-4">
+          <section className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h3 className="mb-3 font-serif text-xl font-semibold text-foreground">
               Details
             </h3>
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">Created</dt>
                 <dd className="font-medium text-foreground">
                   {new Date(order.created_at).toLocaleString("en-KE", {
@@ -541,7 +541,7 @@ export function AdminOrderDetail({ order }: { order: Order }) {
                   })}
                 </dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
                 <dt className="text-muted">Updated</dt>
                 <dd className="font-medium text-foreground">
                   {new Date(order.updated_at).toLocaleString("en-KE", {

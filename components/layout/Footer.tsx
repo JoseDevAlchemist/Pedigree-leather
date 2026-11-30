@@ -42,7 +42,7 @@ function ColumnHeading({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The gold stitch. The same dashed rule the navbar draws under the active nav
+ * The gold stitch. The same hairline the navbar draws under the active nav
  * item, reused here as a section divider — one brand motif, used twice, rather
  * than a second decorative treatment that would have to be invented.
  */
@@ -69,13 +69,13 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto bg-charcoal text-background">
+    <footer className="mt-auto bg-primary-deep text-background">
       {/* The footer was ~318px tall — about a third of a 900px viewport, which is a
             lot of page for three columns and four links. It is now ~240px. None of
             that came from the type: the logo, headings and links are all the size
             they were, because shrinking text to save space is how a footer starts
             looking like fine print. It came from the padding (`pt-16 pb-8` →
-            `pt-7 pb-4`), from folding the WhatsApp button into the contact column so
+            `pt-9 pb-5`), from folding the WhatsApp button into the contact column so
             it stopped being a row of its own, and from the address going on one
             line above `sm`. The contact column is the tallest of the three and
             therefore sets this height, so it is the one that had to get shorter.
@@ -85,8 +85,8 @@ export async function Footer() {
             vertical spacing of a side-by-side one. `gap-8` below `sm` rather than
             a uniform `gap-8` keeps that honest without touching the desktop
             number this trim was actually about. */}
-        <div className="mx-auto w-full max-w-6xl px-4 pt-7 pb-4 sm:px-6 lg:px-8">
-          <div className="grid gap-7 md:grid-cols-3 md:gap-8">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-9 pb-5 sm:px-6 lg:px-8">
+          <div className="grid gap-7 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
           {/* Brand */}
           <div>
             <Link prefetch={false}
@@ -119,7 +119,7 @@ export async function Footer() {
                   ) : (
                     <Link prefetch={false}
                       href={item.href}
-                      className="inline-block py-1 text-sm text-background/75 transition-colors duration-200 ease-out hover:text-accent focus-visible:rounded focus-visible:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-8 items-center text-sm text-background/75 transition-colors duration-200 ease-out hover:text-accent focus-visible:rounded focus-visible:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       {item.label}
                     </Link>
@@ -198,7 +198,7 @@ export async function Footer() {
                   href={`https://wa.me/${config.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-2 inline-flex items-center gap-2 rounded-full bg-whatsapp px-4 py-1.5 text-sm font-semibold text-charcoal transition-colors duration-200 ease-out hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-4 py-1.5 text-sm font-semibold text-charcoal transition-colors duration-200 ease-out hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <MessageCircle aria-hidden="true" className="size-4" />
                   Chat on WhatsApp
