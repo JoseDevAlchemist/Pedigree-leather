@@ -1,20 +1,19 @@
-import { requireAdminUser } from "@/lib/supabase/guards";
 import { listAllCategoriesAction } from "@/lib/actions/categories";
 import { CategoriesList } from "@/components/admin/CategoriesList";
-import type { Category } from "@/lib/types";
-import { notFound } from "next/navigation";
 
 export default async function AdminCategoriesPage() {
-  const user = await requireAdminUser();
-
-  if (user.role !== "owner") {
-    notFound();
-  }
-
   const result = await listAllCategoriesAction();
+
   if (!result.ok) {
-    return <CategoriesList initialCategories={[]} />;
+    return (
+      <section>
+        <h2 className="font-serif text-2xl font-semibold text-foreground">Categories</h2>
+        <p role="alert" className="mt-2 text-sm text-foreground">
+          Categories could not load. Reload this page to try again.
+        </p>
+      </section>
+    );
   }
 
-  return <CategoriesList initialCategories={result.data as Category[]} />;
+  return <CategoriesList initialCategories={result.data} />;
 }

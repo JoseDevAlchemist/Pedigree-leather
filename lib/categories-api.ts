@@ -51,15 +51,6 @@ function publicClientOrNull(label: string) {
   }
 }
 
-function adminClientOrNull(label: string) {
-  try {
-    return createAdminClient();
-  } catch (error) {
-    console.error(`[pedigree/categories] ${label}:`, error);
-    return null;
-  }
-}
-
 /**
  * Every active category, flattened in display order.
  *
@@ -112,12 +103,10 @@ export const getCategoryBySlug = cache(async (slug: string): Promise<Category | 
  *
  * The shop must never see an inactive row, so this is not `getCategories` with a
  * flag: it uses the service role and exists only for the admin's category list.
- * Without it, deactivating a category would remove it from the very screen used
- * to switch it back on.
+ * The admin list includes inactive rows so owners can see their current status.
  */
 export const getAllCategories = cache(async (): Promise<Category[]> => {
-  const supabase = adminClientOrNull("getAllCategories");
-  if (!supabase) return [];
+  const supabase = createAdminClient();
 
   const { data, error } = await supabase
     .from("categories")
@@ -125,10 +114,7 @@ export const getAllCategories = cache(async (): Promise<Category[]> => {
     .order("display_order", { ascending: true })
     .order("name", { ascending: true });
 
-  if (error) {
-    console.error("[pedigree/categories] getAllCategories:", error);
-    return [];
-  }
+  if (error) throw error;
 
   return ((data ?? []) as CategoryRow[]).map(toCategory);
 });
@@ -164,32 +150,13 @@ export async function createCategory(input: {
 
 export async function updateCategory(
   id: string,
-  input: Partial<{
-    name: string;
-    slug: string;
-    parentId: string | null;
-    displayOrder: number;
-    isActive: boolean;
-  }>,
+  input: Pick<Category, "name" | "displayOrder">,
 ): Promise<{ ok: true; category: Category } | { ok: false; error: string }> {
   const supabase = createAdminClient();
 
-  const updates: Partial<{
-    name: string;
-    slug: string;
-    parent_id: string | null;
-    display_order: number;
-    is_active: boolean;
-  }> = {};
-  if (input.name !== undefined) updates.name = input.name;
-  if (input.slug !== undefined) updates.slug = input.slug;
-  if (input.parentId !== undefined) updates.parent_id = input.parentId;
-  if (input.displayOrder !== undefined) updates.display_order = input.displayOrder;
-  if (input.isActive !== undefined) updates.is_active = input.isActive;
-
   const { data, error } = await supabase
     .from("categories")
-    .update(updates)
+    .update({ name: input.name, display_order: input.displayOrder })
     .eq("id", id)
     .select()
     .single();
@@ -200,34 +167,6 @@ export async function updateCategory(
   }
 
   return { ok: true, category: toCategory(data as CategoryRow) };
-}
-
-export async function deleteCategory(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  const supabase = createAdminClient();
-
-  /* Check for products referencing this category before deleting. */
-  const { data: products } = await supabase
-    .from("products")
-    .select("id")
-    .eq("category_id", id)
-    .limit(1);
-
-  if (products && products.length > 0) {
-    return {
-      ok: false,
-      error:
-        "Cannot delete this category: products are still assigned to it. Move those products to another category first, or set their category to none.",
-    };
-  }
-
-  const { error } = await supabase.from("categories").delete().eq("id", id);
-
-  if (error) {
-    console.error(`[pedigree/categories] deleteCategory:${id}:`, error);
-    return { ok: false, error: error.message };
-  }
-
-  return { ok: true };
 }
 
 export async function reorderCategories(

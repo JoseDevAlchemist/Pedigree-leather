@@ -1,10 +1,10 @@
 "use server";
 
 /**
- * Server actions for category CRUD.
+ * Server actions for category management.
  *
- * Guarded with `requireRole("owner")` — only the shop owner can create, update,
- * reorder or delete categories. Writes go through `lib/categories-api.ts`, which
+ * Guarded with `requireAdminRole("owner")` — only the shop owner can create, update,
+ * or reorder categories. Writes go through `lib/categories-api.ts`, which
  * uses the service-role client.
  */
 
@@ -13,12 +13,14 @@ import { revalidatePath, updateTag } from "next/cache";
 
 import {
   createCategory as createCategoryRow,
-  deleteCategory as deleteCategoryRow,
   reorderCategories as reorderCategoriesRow,
   updateCategory as updateCategoryRow,
 } from "@/lib/categories-api";
 import { requireAdminRole } from "@/lib/supabase/guards";
 import { categorySchema, firstError } from "@/lib/validation";
+import type { Category } from "@/lib/types";
+
+const categoryUpdateSchema = categorySchema.pick({ name: true, displayOrder: true });
 
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -34,7 +36,6 @@ function isRedirect(error: unknown): boolean {
 }
 
 async function guarded<T>(
-  what: string,
   run: () => Promise<T>,
   requiredRole: "owner" | "worker" = "owner",
 ): Promise<ActionResult<T>> {
@@ -50,7 +51,7 @@ async function guarded<T>(
 export async function createCategoryAction(
   input: unknown,
 ): Promise<ActionResult<{ id: string }>> {
-  return guarded("createCategory", async () => {
+  return guarded(async () => {
     const parsed = categorySchema.safeParse(input);
     if (!parsed.success) {
       const { message } = firstError(parsed.error);
@@ -76,23 +77,16 @@ export async function updateCategoryAction(
   id: string,
   input: unknown,
 ): Promise<ActionResult<{ id: string }>> {
-  return guarded("updateCategory", async () => {
+  return guarded(async () => {
     if (!id) throw new Error("No category was named to update.");
 
-    const parsed = categorySchema.safeParse(input);
+    const parsed = categoryUpdateSchema.safeParse(input);
     if (!parsed.success) {
       const { message } = firstError(parsed.error);
       throw new Error(message);
     }
 
-    const updated = await updateCategoryRow(id, {
-      name: parsed.data.name,
-      slug: parsed.data.slug,
-      parentId: parsed.data.parentId,
-      displayOrder: parsed.data.displayOrder,
-      isActive: parsed.data.isActive,
-    });
-
+    const updated = await updateCategoryRow(id, parsed.data);
     if (!updated.ok) throw new Error(updated.error);
 
     invalidateCategories();
@@ -100,24 +94,10 @@ export async function updateCategoryAction(
   });
 }
 
-export async function deleteCategoryAction(
-  id: string,
-): Promise<ActionResult<null>> {
-  return guarded("deleteCategory", async () => {
-    if (!id) throw new Error("No category was named to delete.");
-
-    const deleted = await deleteCategoryRow(id);
-    if (!deleted.ok) throw new Error(deleted.error);
-
-    invalidateCategories();
-    return null;
-  });
-}
-
 export async function reorderCategoriesAction(
   ids: string[],
 ): Promise<ActionResult<null>> {
-  return guarded("reorderCategories", async () => {
+  return guarded(async () => {
     const reordered = await reorderCategoriesRow(ids);
     if (!reordered.ok) throw new Error(reordered.error);
 
@@ -132,7 +112,6 @@ export async function reorderCategoriesAction(
  */
 export async function listCategoriesAction(): Promise<ActionResult<unknown[]>> {
   return guarded(
-    "listCategories",
     async () => {
       const { getCategories } = await import("@/lib/categories-api");
       const categories = await getCategories();
@@ -145,13 +124,17 @@ export async function listCategoriesAction(): Promise<ActionResult<unknown[]>> {
 /**
  * The admin's full list, including inactive categories. The public
  * `getCategories()` deliberately reads through RLS and only returns active rows,
- * which is wrong for a screen whose job is to reactivate one.
+ * while this screen displays the status of every category.
  */
-export async function listAllCategoriesAction(): Promise<ActionResult<unknown[]>> {
-  return guarded("listAllCategories", async () => {
+export async function listAllCategoriesAction(): Promise<ActionResult<Category[]>> {
+  return guarded(async () => {
     const { getAllCategories } = await import("@/lib/categories-api");
-    const categories = await getAllCategories();
-    return categories;
+    try {
+      return await getAllCategories();
+    } catch (error) {
+      console.error("[pedigree/categories] getAllCategories:", error);
+      throw new Error("Categories could not load. Reload this page to try again.");
+    }
   });
 }
 
