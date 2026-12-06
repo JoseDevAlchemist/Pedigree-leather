@@ -50,7 +50,7 @@ async function guarded<T>(
 
 export async function createCategoryAction(
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<Category>> {
   return guarded(async () => {
     const parsed = categorySchema.safeParse(input);
     if (!parsed.success) {
@@ -69,14 +69,14 @@ export async function createCategoryAction(
     if (!created.ok) throw new Error(created.error);
 
     invalidateCategories();
-    return { id: created.category.id };
+    return created.category;
   });
 }
 
 export async function updateCategoryAction(
   id: string,
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<Category>> {
   return guarded(async () => {
     if (!id) throw new Error("No category was named to update.");
 
@@ -90,7 +90,7 @@ export async function updateCategoryAction(
     if (!updated.ok) throw new Error(updated.error);
 
     invalidateCategories();
-    return { id };
+    return updated.category;
   });
 }
 
@@ -143,5 +143,6 @@ function invalidateCategories() {
   updateTag(storefrontCache.categories.tag);
   updateTag(storefrontCache.catalogue.tag);
   revalidatePath("/admin/categories");
+  revalidatePath("/(shop)", "layout");
   revalidatePath("/sitemap.xml");
 }

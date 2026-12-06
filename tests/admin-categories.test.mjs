@@ -41,10 +41,16 @@ test("the category page uses the database role and distinguishes empty and faile
       }),
     },
   });
+  const original = { id: "child", name: "Shoes", slug: "shoes", parentId: "parent", displayOrder: 1, isActive: false };
+  const invalidations = [];
   let update;
+  let writeError;
   const actions = load("lib/actions/categories.ts", {
-    "@/lib/storefront-cache": { storefrontCache: { categories: {}, catalogue: {} } },
-    "next/cache": { revalidatePath() {}, updateTag() {} },
+    "@/lib/storefront-cache": { storefrontCache: { categories: { tag: "categories" }, catalogue: { tag: "catalogue" } } },
+    "next/cache": {
+      revalidatePath(...args) { invalidations.push(args); },
+      updateTag(tag) { invalidations.push(tag); },
+    },
     "@/lib/validation": load("lib/validation.ts", { zod: { z } }),
     "@/lib/supabase/guards": guard,
     "@/lib/categories-api": {
@@ -54,7 +60,8 @@ test("the category page uses the database role and distinguishes empty and faile
       },
       async updateCategory(id, fields) {
         update = { id, fields };
-        return { ok: true };
+        if (writeError) return { ok: false, error: writeError };
+        return { ok: true, category: { ...original, ...fields } };
       },
     },
   });
@@ -66,8 +73,19 @@ test("the category page uses the database role and distinguishes empty and faile
   });
 
   assert.deepEqual((await Page()).props.initialCategories, rows);
-  await actions.updateCategoryAction("child", { name: "Footwear", displayOrder: 2, parentId: null, isActive: true });
+  const saved = await actions.updateCategoryAction("child", {
+    name: "Footwear", displayOrder: 2, slug: "new-slug", parentId: null, isActive: true,
+  });
+  assert.deepEqual(saved, { ok: true, data: { ...original, name: "Footwear", displayOrder: 2 } });
+  assert.deepEqual(invalidations, ["categories", "catalogue", ["/admin/categories"], ["/(shop)", "layout"], ["/sitemap.xml"]]);
   assert.deepEqual(update, { id: "child", fields: { name: "Footwear", displayOrder: 2 } });
+  writeError = "Category update rejected";
+  invalidations.length = 0;
+  assert.deepEqual(await actions.updateCategoryAction("child", { name: "Footwear", displayOrder: 2 }), {
+    ok: false, error: writeError,
+  });
+  assert.deepEqual(invalidations, []);
+  assert.match((await actions.updateCategoryAction("child", { name: " ", displayOrder: 2 })).error, /name/i);
   rows = [];
   assert.deepEqual((await Page()).props.initialCategories, []);
   rows = null;
@@ -77,4 +95,37 @@ test("the category page uses the database role and distinguishes empty and faile
   await assert.rejects(actions.updateCategoryAction("child", {}), /insufficient_role/);
   user = null;
   await assert.rejects(Page, /\/admin\/login/);
+});
+
+test("category persistence updates only the selected row's name and display order", async () => {
+  const row = {
+    id: "child", name: "Footwear", slug: "shoes", parent_id: "parent",
+    display_order: 2, is_active: false,
+  };
+  const operations = [];
+  const { updateCategory } = load("lib/categories-api.ts", {
+    react: { cache: (read) => read },
+    "@/lib/supabase/public": {},
+    "@/lib/supabase/admin": {
+      createAdminClient: () => ({
+        from(table) {
+          operations.push(["from", table]);
+          return {
+            update(values) { operations.push(["update", values]); return this; },
+            eq(column, value) { operations.push(["eq", column, value]); return this; },
+            select() { return this; },
+            async single() { return { data: row, error: null }; },
+          };
+        },
+      }),
+    },
+  });
+  const result = await updateCategory("child", { name: "Footwear", displayOrder: 2 });
+  assert.deepEqual(operations, [
+    ["from", "categories"], ["update", { name: "Footwear", display_order: 2 }], ["eq", "id", "child"],
+  ]);
+  assert.deepEqual(result, {
+    ok: true,
+    category: { id: "child", name: "Footwear", slug: "shoes", parentId: "parent", displayOrder: 2, isActive: false },
+  });
 });
