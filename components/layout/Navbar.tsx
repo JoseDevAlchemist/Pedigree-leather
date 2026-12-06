@@ -256,28 +256,46 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
         Skip to content
       </a>
 
-      <header
-        className={`sticky top-0 z-50 border-b border-black/10 bg-leather-header transition-shadow duration-200 ease-out ${
-          isScrolled ? "shadow-bar" : "shadow-none"
-        }`}
-      >
+      <header className="leather-surface leather-strap sticky top-0 z-50">
+        {/* pb-3 keeps the row centred inside the stitch, which runs 12px
+            above the strap's bottom edge. */}
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 transition-[height] duration-200 ease-out sm:gap-3 lg:px-8 ${
-            isScrolled ? "h-[3.75rem] md:h-16" : "h-16 md:h-[4.5rem]"
+          className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-6 pb-3 transition-[height] duration-200 ease-out motion-reduce:transition-none sm:gap-3 lg:px-10 ${
+            isScrolled ? "h-16 md:h-22" : "h-20 md:h-28"
           }`}
         >
           <Link
             href="/"
             prefetch={false}
-            className="-m-1 flex min-w-0 items-center gap-2 rounded-full p-1 transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:gap-3"
+            className="-m-1 flex min-w-0 items-center rounded-full p-1 transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
           >
-            <BrandMark priority src={logoUrl} />
-            <Wordmark name={brandName} className="text-base leading-tight sm:text-lg lg:text-xl" />
+            {/* Scaled rather than resized on scroll, so the mark keeps one set
+                of size classes and clears the stitch in the shorter bar. With
+                reduced motion it still shrinks (or it would cross the stitch),
+                but in one step, never animated. */}
+            <span
+              className={`flex min-w-0 origin-left items-center gap-3 transition-transform duration-200 ease-out motion-reduce:transition-none md:gap-4 ${
+                isScrolled ? "scale-85" : "scale-100"
+              }`}
+            >
+              <BrandMark priority size="lg" src={logoUrl} />
+              {/* The open desktop search field needs the wordmark's width, or
+                  the nav wraps onto a second row (measured at 1024–1440). The
+                  round mark stays, so the brand never leaves the bar. */}
+              <span
+                aria-hidden="true"
+                className={`hidden h-10 w-px shrink-0 bg-background/45 lg:h-12 ${isSearchOpen ? "sm:block md:hidden" : "sm:block"}`}
+              />
+              <Wordmark
+                name={brandName}
+                className={`truncate text-xl leading-tight text-shadow-leather sm:text-2xl md:text-xl lg:text-[2rem] ${isSearchOpen ? "md:hidden" : ""}`}
+              />
+            </span>
           </Link>
 
           {/* Desktop navigation */}
           <nav aria-label="Main" className="hidden min-w-0 md:block">
-            <ul className="flex flex-wrap items-center gap-x-1">
+            <ul className="flex flex-wrap items-center gap-x-1 lg:gap-x-2">
               {links.map((item) => {
                 const active = isActive(item.href, activePathname);
                 const hasChildren = item.children && item.children.length > 0;
@@ -303,17 +321,22 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                         aria-current={active ? "page" : undefined}
                         aria-expanded={isOpenDropdown}
                         aria-haspopup="true"
-                        className={`relative block px-2 py-2 text-sm font-medium lg:px-3 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${
+                        className={`relative block rounded-md px-1.5 py-2 font-serif text-lg leading-none text-shadow-leather transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink lg:px-3 lg:text-xl xl:px-4 ${
                           active
-                            ? "text-background"
-                            : "text-background/75 hover:text-accent-ink"
+                            ? "font-bold text-leather-active"
+                            : "font-medium text-background hover:bg-primary-deep/35 hover:text-accent-ink"
                         }`}
                       >
                         {item.label}
                       </Link>
                       {isOpenDropdown && (
                         <div className="absolute top-full left-0 z-50 pt-2">
-                          <div className="w-48 rounded-md border border-border bg-card py-1">
+                          {/* Cream card stitched onto the strap: warm border, lifted
+                              shadow, gold-tinted hover with a gold edge. z-50 sits
+                              inside the header's stacking context, so the card
+                              paints over the stitch and spills past the rounded
+                              corners instead of being clipped by them. */}
+                          <div className="w-52 overflow-hidden rounded-xl border border-border bg-card py-1.5 shadow-card-lift">
                             <ul>
                               {item.children.map((child) => {
                                 const childActive = isActive(`/category/${child.slug}`, activePathname);
@@ -322,7 +345,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                                     <Link
                                       href={`/category/${child.slug}`}
                                       aria-current={childActive ? "page" : undefined}
-                                      className={`block px-4 py-2 text-sm transition-colors duration-150 ease-out hover:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${childActive ? "font-semibold text-primary" : "text-foreground"}`}
+                                      className={`block border-l-2 px-4 py-2 text-sm transition-colors duration-150 ease-out hover:border-accent hover:bg-accent/15 hover:text-primary-deep focus-visible:border-accent focus-visible:bg-accent/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${childActive ? "border-accent font-semibold text-primary-deep" : "border-transparent text-foreground"}`}
                                     >
                                       {child.name}
                                     </Link>
@@ -342,10 +365,10 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative block px-2 py-2 text-sm font-medium lg:px-3 transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${
+                      className={`relative block rounded-md px-1.5 py-2 font-serif text-lg leading-none text-shadow-leather transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink lg:px-3 lg:text-xl xl:px-4 ${
                         active
-                          ? "text-background"
-                          : "text-background/75 hover:text-accent-ink"
+                          ? "font-bold text-leather-active"
+                          : "font-medium text-background hover:bg-primary-deep/35 hover:text-accent-ink"
                       }`}
                     >
                       {item.label}
@@ -353,7 +376,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                         <motion.span
                           layoutId="nav-stitch"
                           aria-hidden="true"
-                          className="stitch absolute inset-x-3 -bottom-0.5 h-px text-accent"
+                          className="absolute inset-x-1.5 -bottom-1 h-0.75 rounded-full bg-accent lg:inset-x-3 xl:inset-x-4"
                           transition={STITCH_SPRING}
                         />
                       ) : null}
@@ -377,11 +400,13 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                 role="search"
                 className="hidden min-w-0 items-center md:flex"
               >
-                <div className="flex h-10 min-w-0 items-center gap-2 rounded-md border border-background/25 bg-background/10 pl-3 transition-colors duration-150 ease-out focus-within:border-accent focus-within:bg-background/15">
+                {/* Darkened rather than lightened: a pale wash over the hide would cut
+                    the placeholder's contrast, a dark one raises it (5.3:1). */}
+                <div className="flex h-10 min-w-0 items-center gap-2 rounded-md border border-background/35 bg-primary-deep/45 pl-3 transition-colors duration-150 ease-out focus-within:border-transparent focus-within:ring-2 focus-within:ring-accent-ink">
                   <Search
                     size={16}
                     strokeWidth={2}
-                    className="shrink-0 text-background/70"
+                    className="shrink-0 text-background/80"
                     aria-hidden="true"
                   />
                   <input
@@ -393,13 +418,13 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                     placeholder="Search products, colours…"
                     aria-label="Search products"
                     autoComplete="off"
-                    className="min-w-0 w-24 bg-transparent text-sm text-background placeholder:text-background/75 focus:outline-none lg:w-48"
+                    className="w-36 min-w-0 bg-transparent text-sm text-background placeholder:text-background/75 focus:outline-none lg:w-44 xl:w-52"
                   />
                   <button
                     type="button"
                     onClick={closeSearch}
                     aria-label="Close search"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-background/60 transition-colors duration-150 ease-out hover:bg-background/10 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-background/80 transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                   >
                     <X size={15} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -412,9 +437,9 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                 onClick={openSearch}
                 aria-expanded={isSearchOpen}
                 aria-label="Search"
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-background/10 hover:text-accent active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
               >
-                <Search size={22} strokeWidth={2} aria-hidden="true" />
+                <Search size={22} strokeWidth={2} aria-hidden="true" className="drop-shadow-leather" />
               </button>
             )}
 
@@ -424,9 +449,9 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
               href="/contact"
               prefetch={false}
               aria-label="Contact us"
-              className="hidden size-11 shrink-0 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-background/10 hover:text-accent active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex"
+              className="hidden size-11 shrink-0 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink sm:flex"
             >
-              <MessageCircle size={22} strokeWidth={2} aria-hidden="true" />
+              <MessageCircle size={22} strokeWidth={2} aria-hidden="true" className="drop-shadow-leather" />
             </Link>
 
             {/* Mobile trigger */}
@@ -437,9 +462,9 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
               aria-label="Open menu"
-              className="-mr-1 flex size-11 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-background/10 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+              className="-mr-1 flex size-11 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink md:hidden"
             >
-              <Menu size={24} strokeWidth={2} aria-hidden="true" />
+              <Menu size={24} strokeWidth={2} aria-hidden="true" className="drop-shadow-leather" />
             </button>
           </div>
         </div>
@@ -485,7 +510,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                 type="button"
                 onClick={closeSearch}
                 aria-label="Close search"
-                className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-150 ease-out hover:bg-foreground/5 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-150 ease-out hover:bg-foreground/5 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <X size={22} strokeWidth={2} aria-hidden="true" />
               </button>
@@ -518,7 +543,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col bg-primary shadow-panel"
+              className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col leather-surface shadow-panel"
               initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
               animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
               exit={
@@ -538,7 +563,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                   type="button"
                   onClick={closeDrawer}
                   aria-label="Close menu"
-                  className="-mr-2 flex size-11 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-background/10 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="-mr-2 flex size-11 items-center justify-center rounded-full text-background transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 >
                   <X size={22} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -557,8 +582,8 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                             href={item.href}
                             onClick={() => setOpenedAtPath(null)}
                             aria-current={active ? "page" : undefined}
-                            className={`relative flex min-h-12 items-center px-3 text-base transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-                              active ? "text-background" : "text-background/80"
+                            className={`relative flex min-h-12 items-center px-3 text-base transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink ${
+                              active ? "text-background" : "text-background/90"
                             }`}
                           >
                             {item.label}
@@ -578,8 +603,8 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                                     href={`/category/${child.slug}`}
                                     onClick={() => setOpenedAtPath(null)}
                                     aria-current={childActive ? "page" : undefined}
-                                    className={`block px-3 py-2 text-sm transition-colors duration-150 ease-out hover:bg-background/5 ${
-                                      childActive ? "text-accent" : "text-background/70"
+                                    className={`block rounded-md px-3 py-2 text-sm transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink ${
+                                      childActive ? "font-semibold text-leather-active" : "text-background/90"
                                     }`}
                                   >
                                     {child.name}
@@ -598,8 +623,8 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                           href={item.href}
                           onClick={() => setOpenedAtPath(null)}
                           aria-current={active ? "page" : undefined}
-                          className={`relative flex min-h-12 items-center px-3 text-base transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-                            active ? "text-background" : "text-background/80"
+                          className={`relative flex min-h-12 items-center px-3 text-base transition-colors duration-150 ease-out hover:bg-primary-deep/35 hover:text-accent-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink ${
+                            active ? "text-background" : "text-background/90"
                           }`}
                         >
                           {item.label}
@@ -616,7 +641,7 @@ export function Navbar({ populatedSubcategories, parentCategories, brandName, lo
                 </ul>
               </nav>
 
-              <p className="shrink-0 px-6 py-6 text-sm text-background/50">
+              <p className="shrink-0 px-6 py-6 text-sm text-background/75">
                 Luxury bags, made in Nairobi.
               </p>
             </motion.div>

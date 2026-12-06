@@ -12,10 +12,10 @@ import { BrandMark, Wordmark } from "@/components/layout/Brand";
 /**
  * The site footer.
  *
- * Charcoal on the cream page, which inverts the navbar's brown-on-cream. The bar
- * is sticky and travels with the shopper; the footer is the thing at the end of
- * the scroll, so it can afford to be the darkest surface on the site without
- * competing for attention.
+ * The navbar's leather strap, turned over: the same `.leather-surface` hide,
+ * with `.leather-strap-top` rounding the top corners and running the cream
+ * stitch along the top edge instead of the bottom. The bar opens the page and
+ * the footer closes it, so they are one material at both ends of the scroll.
  *
  * Three columns from `md` up, stacked below it. The middle and right columns are
  * lists of short lines and the left is a logo and a sentence, so a single
@@ -27,30 +27,29 @@ import { BrandMark, Wordmark } from "@/components/layout/Brand";
  * phone number in the footer and the number the button texts are the same number
  * by construction rather than by care.
  *
- * `bg-charcoal` with `text-background` gives cream on a dark ground at 12.6:1,
- * well clear of AA. The column headings step down to `text-background/60` (6.4:1)
- * and the body copy to `/75` — both still comfortably legible, which is the point
- * of using opacity steps of `text-background` rather than reaching for a grey.
+ * Leather is lighter than the old charcoal, most of all at the top where the
+ * sheen sits, so every text tint here is set against the lightest patch of the
+ * hide rather than its average: see the contrast notes beside each one.
  */
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="font-sans text-[0.6875rem] font-semibold tracking-[0.16em] text-background/60 uppercase">
+    <h2 className="font-sans text-[0.6875rem] font-semibold tracking-[0.16em] text-background uppercase">
       {children}
     </h2>
   );
 }
 
 /**
- * The gold stitch. The same hairline the navbar draws under the active nav
- * item, reused here as a section divider — one brand motif, used twice, rather
- * than a second decorative treatment that would have to be invented.
+ * A run of cream stitching: the same thread as the strap's edge, reused as the
+ * divider above the copyright row, so the footer has one stitch motif rather
+ * than a stitch plus a second, unrelated rule.
  */
 function StitchRule({ className = "" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`stitch block h-px w-full text-accent/50 ${className}`}
+      className={`block h-0 w-full border-t-2 border-dashed border-stitch ${className}`}
     />
   );
 }
@@ -69,7 +68,7 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto bg-leather-footer text-background">
+    <footer className="leather-surface leather-strap leather-strap-top mt-auto text-background">
       {/* The footer was ~318px tall — about a third of a 900px viewport, which is a
             lot of page for three columns and four links. It is now ~240px. None of
             that came from the type: the logo, headings and links are all the size
@@ -85,18 +84,20 @@ export async function Footer() {
             vertical spacing of a side-by-side one. `gap-8` below `sm` rather than
             a uniform `gap-8` keeps that honest without touching the desktop
             number this trim was actually about. */}
-        <div className="mx-auto w-full max-w-6xl px-4 pt-9 pb-5 sm:px-6 lg:px-8">
+        {/* pt-12 and px-6 clear the stitch, which sits 12px inside the top and
+            side edges. */}
+        <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-5 lg:px-10">
           <div className="grid gap-7 sm:grid-cols-2 md:grid-cols-3 md:gap-8">
           {/* Brand */}
           <div>
             <Link prefetch={false}
               href="/"
-              className="-m-1 flex w-fit items-center gap-3 rounded-full p-1 transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              className="-m-1 flex w-fit items-center gap-3 rounded-full p-1 transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink"
             >
               <BrandMark src={brandingUrl(settings.logo)} />
               <Wordmark name={config.shopName} className="text-xl" />
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-pretty text-background/70">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-pretty text-background/90">
               {BRAND_STATEMENT}
             </p>
           </div>
@@ -119,7 +120,7 @@ export async function Footer() {
                   ) : (
                     <Link prefetch={false}
                       href={item.href}
-                      className="inline-flex min-h-8 items-center text-sm text-background/75 transition-colors duration-200 ease-out hover:text-accent focus-visible:rounded focus-visible:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-8 items-center text-sm text-background/90 underline-offset-4 transition-colors duration-200 ease-out hover:text-leather-active hover:underline hover:decoration-accent-ink focus-visible:rounded focus-visible:text-leather-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                     >
                       {item.label}
                     </Link>
@@ -136,11 +137,11 @@ export async function Footer() {
               <li>
                 <a
                   href={`tel:+${config.phone.replace(/\D/g, "")}`}
-                  className="group flex items-start gap-2.5 text-background/75 transition-colors duration-200 ease-out hover:text-accent focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex items-start gap-2.5 text-background/90 transition-colors duration-200 ease-out hover:text-leather-active focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 >
                   <Phone
                     aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-accent/70 transition-colors duration-200 group-hover:text-accent"
+                    className="mt-0.5 size-4 shrink-0 text-accent-ink"
                   />
                   {config.phone}
                 </a>
@@ -148,19 +149,19 @@ export async function Footer() {
               <li>
                 <a
                   href={`mailto:${email}`}
-                  className="group flex items-start gap-2.5 break-words text-background/75 transition-colors duration-200 ease-out hover:text-accent focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex items-start gap-2.5 break-words text-background/90 transition-colors duration-200 ease-out hover:text-leather-active focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 >
                   <Mail
                     aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-accent/70 transition-colors duration-200 group-hover:text-accent"
+                    className="mt-0.5 size-4 shrink-0 text-accent-ink"
                   />
                   {email}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5 text-background/75">
+              <li className="flex items-start gap-2.5 text-background/90">
                 <MapPin
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-accent/70"
+                  className="mt-0.5 size-4 shrink-0 text-accent-ink"
                 />
                 {/* Comma-joined from `sm` up. The contact column is the tallest
                     of the three and sets the whole footer's height, so the
@@ -181,7 +182,7 @@ export async function Footer() {
                   </span>
                   {mapUrl && <a
                     href={mapUrl}
-                    className="text-sm text-background/60 underline underline-offset-2 hover:text-accent transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="text-sm text-background/90 underline underline-offset-2 hover:text-leather-active transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                     aria-label="Get directions to the shop"
                   >
                     Get directions
@@ -198,7 +199,7 @@ export async function Footer() {
                   href={`https://wa.me/${config.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-4 py-1.5 text-sm font-semibold text-charcoal transition-colors duration-200 ease-out hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-4 py-1.5 text-sm font-semibold text-charcoal transition-colors duration-200 ease-out hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
                 >
                   <MessageCircle aria-hidden="true" className="size-4" />
                   Chat on WhatsApp
@@ -210,22 +211,22 @@ export async function Footer() {
 
           <StitchRule className="mt-6" />
 
-          <div className="mt-3 flex flex-col items-start justify-between gap-2 text-xs text-background/65 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col items-start justify-between gap-2 text-xs text-background/80 sm:flex-row sm:items-center">
           <p>© {year} {settings.business_name || config.shopName}. All rights reserved.</p>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-3">
-            <Link prefetch={false} href="/legal/privacy" className="transition-colors duration-200 ease-out hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <Link prefetch={false} href="/legal/privacy" className="transition-colors duration-200 ease-out hover:text-leather-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">
               Privacy
             </Link>
-            <Link prefetch={false} href="/legal/terms" className="transition-colors duration-200 ease-out hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <Link prefetch={false} href="/legal/terms" className="transition-colors duration-200 ease-out hover:text-leather-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">
               Terms
             </Link>
-            <Link prefetch={false} href="/legal/returns" className="transition-colors duration-200 ease-out hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <Link prefetch={false} href="/legal/returns" className="transition-colors duration-200 ease-out hover:text-leather-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">
               Returns
             </Link>
           </nav>
           {profiles.some(([, href]) => !!href) && (
             <nav aria-label="Social profiles" className="flex flex-wrap gap-3">
-              {profiles.map(([label, href]) => href && <a key={label} href={href} className="underline underline-offset-2 hover:text-accent">{label}</a>)}
+              {profiles.map(([label, href]) => href && <a key={label} href={href} className="underline underline-offset-2 hover:text-leather-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink">{label}</a>)}
             </nav>
           )}
           {/* Editable credit line. Kept as literal text rather than pulled from a

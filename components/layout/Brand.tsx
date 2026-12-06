@@ -21,23 +21,49 @@ import Image from "next/image";
  * be written first.
  */
 
+/**
+ * `default` is the plain 36–40px mark used by the footer, admin and login.
+ * `lg` is the storefront header's: 48px on phones, 56px at md and 68px at lg,
+ * set on a cream disc with a soft shadow so it reads on the leather strap.
+ * Each size owns its own size classes, so callers never stack a second size
+ * utility on top of the first.
+ */
 export function BrandMark({
   priority = false,
   src = "/pedigree-logo.webp",
+  size = "default",
   className = "",
 }: {
   /** Only for the navbar's instance, which is above the fold. */
   priority?: boolean;
   src?: string;
+  size?: "default" | "lg";
   className?: string;
 }) {
+  if (size === "lg") {
+    return (
+      <span
+        className={`flex size-12 shrink-0 items-center justify-center rounded-full bg-background p-[3px] shadow-logo md:size-14 lg:size-17 ${className}`}
+      >
+        <Image
+          src={src}
+          alt=""
+          width={80}
+          height={80}
+          preload={priority}
+          className="size-full rounded-full outline outline-1 -outline-offset-1 outline-black/10"
+        />
+      </span>
+    );
+  }
+
   return (
     <Image
       src={src}
       alt=""
       width={40}
       height={40}
-      priority={priority}
+      preload={priority}
       className={`size-9 shrink-0 rounded-full outline outline-1 -outline-offset-1 outline-black/10 md:size-10 ${className}`}
     />
   );

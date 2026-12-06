@@ -41,6 +41,39 @@
     0 18px 38px -22px rgb(43 43 43 / 0.55);
   --pedigree-shadow-inset-hairline: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 
+  /* Leather hide: the storefront header strap and the mobile drawer.
+     Three stops of one tanned brown, lit from above, plus a warm sheen that
+     sits where the light catches the top of the strap. */
+  --pedigree-leather-top: #7a4224;
+  --pedigree-leather-mid: #5e2f17;
+  --pedigree-leather-bottom: #3a1a0c;
+  --pedigree-leather-sheen: rgb(232 168 112 / 0.2);
+  /* The brightest ink on leather: the active nav link, and nothing else. */
+  --pedigree-white: #ffffff;
+  /* Cream thread, a touch translucent so the hide shows through it. */
+  --pedigree-stitch: rgb(247 240 230 / 0.75);
+
+  /* Strap elevation. The two insets are the rolled, darkened bottom edge; the
+     two outer shadows are warm umber so the strap sits on the cream page
+     rather than smudging it grey. */
+  --pedigree-shadow-strap: inset 0 -3px 2px -1px rgb(28 12 4 / 0.55),
+    inset 0 -12px 16px -10px rgb(28 12 4 / 0.55),
+    0 6px 10px -4px rgb(58 26 12 / 0.35),
+    0 20px 34px -18px rgb(58 26 12 / 0.5);
+  /* The footer's mirror image: the rolled edge is along the top, and the
+     shadow falls upward onto the page above it, lighter because nothing
+     above the footer is lifting it. */
+  --pedigree-shadow-strap-top: inset 0 3px 2px -1px rgb(28 12 4 / 0.5),
+    inset 0 12px 16px -10px rgb(28 12 4 / 0.45),
+    0 -4px 10px -4px rgb(58 26 12 / 0.25),
+    0 -16px 30px -18px rgb(58 26 12 / 0.35);
+  --pedigree-shadow-logo: 0 1px 2px rgb(28 12 4 / 0.35),
+    0 4px 10px -2px rgb(28 12 4 / 0.45);
+  /* Lifts cream text and icons off the grain so edges stay crisp. */
+  --pedigree-text-shadow-leather: 0 1px 2px rgb(28 12 4 / 0.6);
+  --pedigree-drop-shadow-leather: 0 1px 1.5px rgb(28 12 4 / 0.6);
+  --pedigree-drop-shadow-stitch: 0 1px 0 rgb(28 12 4 / 0.55);
+
   /* WhatsApp's own brand green. The one token here that is not part of the
      Pedigree palette, and it is deliberately quarantined: it belongs to the
      floating chat button and nothing else. A shop green adopted anywhere else
@@ -79,6 +112,15 @@
      and the pairing of green-and-glyph can be changed in one place. */
   --color-whatsapp: var(--whatsapp-green);
 
+  /* Active nav link on the leather strap. */
+  --color-leather-active: var(--pedigree-white);
+  /* Cream thread: the strap stitching and the footer's dashed divider. */
+  --color-stitch: var(--pedigree-stitch);
+
+  --text-shadow-leather: var(--pedigree-text-shadow-leather);
+  --drop-shadow-leather: var(--pedigree-drop-shadow-leather);
+
+  --shadow-logo: var(--pedigree-shadow-logo);
   --shadow-bar: var(--pedigree-shadow-bar);
   --shadow-panel: var(--pedigree-shadow-panel);
   --shadow-card: var(--pedigree-shadow-card);
@@ -135,6 +177,10 @@ body {
   }
 }
 
+/* Upstream (0393f6a) image-texture leather: a downloaded grain tile plus a
+   1px gold hairline stitch. Kept as-is so anything using these classes keeps
+   working; the storefront header and footer now use `.leather-surface` and
+   `.leather-strap` below, whose texture is inline SVG. */
 .bg-leather-header,
 .bg-leather-footer {
   background-color: var(--pedigree-brown-deep);
@@ -173,6 +219,108 @@ body {
 
   .bg-leather-header::after,
   .bg-leather-footer::before {
+    content: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Leather.
+
+   `.leather-surface` is the hide itself and works on any box: the header strap,
+   the mobile drawer, and later the footer. Four layers, top to bottom:
+
+     1. sheen: a soft warm highlight near the top centre
+     2. grain: fine fractal noise, blended soft-light so it only modulates
+     3. pebble: larger ridged noise run through a diffuse light, which turns it
+        into embossed relief; re-centred on mid-grey and blended overlay
+     4. tone: the three-stop brown gradient
+
+   Both textures are inline SVG feTurbulence, so nothing is downloaded. Their
+   tiles use stitchTiles so the repeat has no seam.
+
+   `.leather-strap` shapes a full-width bar into a strap: rounded bottom
+   corners, a rolled bottom edge, a drop shadow, and a cream saddle stitch inset
+   from the sides and bottom. Add `.leather-strap-top` to flip it for a bar
+   that sits at the end of the page: rounded top corners, and a stitch along
+   the top that runs off the bottom edge.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+  .leather-surface {
+    background-color: var(--pedigree-leather-mid);
+    background-image:
+      radial-gradient(ellipse 55% 130% at 50% -35%, var(--pedigree-leather-sheen), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.07' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='235' elevation='60'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix values='1 0 0 0 -.62 0 1 0 0 -.62 0 0 1 0 -.62 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.5'/%3E%3C/svg%3E"),
+      linear-gradient(
+        180deg,
+        var(--pedigree-leather-top),
+        var(--pedigree-leather-mid) 55%,
+        var(--pedigree-leather-bottom)
+      );
+    background-size: auto, 160px 160px, 240px 240px, auto;
+    background-repeat: no-repeat, repeat, repeat, no-repeat;
+    background-blend-mode: normal, soft-light, overlay, normal;
+  }
+
+  /* Never sets `position`: the header is `sticky`, which is already a
+     containing block for the stitch. */
+  .leather-strap {
+    --strap-radius: 1.75rem;
+    --strap-stitch-inset: 0.75rem;
+    border-bottom-left-radius: var(--strap-radius);
+    border-bottom-right-radius: var(--strap-radius);
+    box-shadow: var(--pedigree-shadow-strap);
+
+    @media (width >= 48rem) {
+      --strap-radius: 3rem;
+    }
+  }
+
+  /* The stitch has no top run: the strap continues off the top of the page. */
+  .leather-strap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: var(--strap-stitch-inset);
+    bottom: var(--strap-stitch-inset);
+    left: var(--strap-stitch-inset);
+    border: 2px dashed var(--pedigree-stitch);
+    border-top: 0;
+    border-bottom-left-radius: calc(var(--strap-radius) - var(--strap-stitch-inset));
+    border-bottom-right-radius: calc(var(--strap-radius) - var(--strap-stitch-inset));
+    filter: drop-shadow(var(--pedigree-drop-shadow-stitch));
+    pointer-events: none;
+  }
+
+  /* Needs a positioned element for the stitch; the footer is not sticky, so
+     this variant sets `position` itself. */
+  .leather-strap-top {
+    position: relative;
+    border-radius: var(--strap-radius) var(--strap-radius) 0 0;
+    box-shadow: var(--pedigree-shadow-strap-top);
+  }
+
+  .leather-strap-top::after {
+    top: var(--strap-stitch-inset);
+    bottom: 0;
+    border: 2px dashed var(--pedigree-stitch);
+    border-bottom: 0;
+    border-radius: calc(var(--strap-radius) - var(--strap-stitch-inset))
+      calc(var(--strap-radius) - var(--strap-stitch-inset)) 0 0;
+  }
+}
+
+/* Windows High Contrast and other forced-colour modes: drop the decorative
+   texture, sheen and stitching, the same rule upstream applies to
+   `.bg-leather-header` / `.bg-leather-footer`. The system colours then paint
+   a plain surface, and the text stays readable. */
+@media (forced-colors: active) {
+  .leather-surface {
+    background-image: none;
+  }
+
+  .leather-strap::after {
     content: none;
   }
 }
