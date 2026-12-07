@@ -139,19 +139,33 @@ export async function uploadProductImage(
   const bucket = createClient().storage.from(BUCKET);
   const basePath = imagePath(productId, colorId, colorName, angle);
   const options = { upsert: false, contentType: "image/webp", cacheControl: "31536000" };
+
+  /* Upload a blob without throwing: a network failure becomes an error result,
+     the same shape as a refusal from Storage, so both paths clean up alike. */
+  const put = async (path: string, blob: Blob) => {
+    try {
+      const { error } = await bucket.upload(path, blob, options);
+      return error ?? null;
+    } catch (error) {
+      return error instanceof Error ? error : new Error(String(error));
+    }
+  };
+
+  /* The card and the original go up together. The original's name advertises the
+     card (`-r720x1440.webp` means "a `-card.webp` sits beside me"), so with a card
+     it is named on the assumption that the card upload succeeds; the one case
+     where it does not is repaired below. */
   const cardPath = card ? basePath.replace(/\.webp$/, "-card.webp") : null;
-  const cardUpload = card && cardPath ? await bucket.upload(cardPath, card.blob, options) : null;
-  const hasCard = Boolean(cardUpload && !cardUpload.error);
-  const path = hasCard && card
-    ? basePath.replace(/\.webp$/, `-r${card.width}x${original.width}.webp`)
-    : basePath;
+  const variantPath = card ? basePath.replace(/\.webp$/, `-r${card.width}x${original.width}.webp`) : basePath;
+  const [cardError, originalError] = await Promise.all([
+    card && cardPath ? put(cardPath, card.blob) : Promise.resolve(null),
+    put(variantPath, original.blob),
+  ]);
 
-  const { error } = await bucket.upload(path, original.blob, options);
-
-  if (error) {
-    if (hasCard && cardPath) await bucket.remove([cardPath]);
+  if (originalError) {
+    if (cardPath && !cardError) await bucket.remove([cardPath]);
     /* The most common cause by far, and the least obvious from the message. */
-    if (/row-level security|permission denied/i.test(error.message)) {
+    if (/row-level security|permission denied/i.test(originalError.message)) {
       throw new Error(
         "You do not have permission to upload this photo. Sign in again and retry.",
       );
@@ -159,7 +173,18 @@ export async function uploadProductImage(
     throw new Error("Storage could not save the photo. Please retry.");
   }
 
-  return publicImageUrl(path);
+  if (cardPath && cardError) {
+    /* The original landed under a name that promises a card that is not there.
+       Store it again under the plain name, which the shop serves as-is, and drop
+       the misnamed copy. This is the result the sequential upload gave when the
+       card failed: a photo without the smaller variant, never a broken one. */
+    const plainError = await put(basePath, original.blob);
+    await bucket.remove([variantPath]);
+    if (plainError) throw new Error("Storage could not save the photo. Please retry.");
+    return publicImageUrl(basePath);
+  }
+
+  return publicImageUrl(variantPath);
 }
 
 /**

@@ -110,7 +110,18 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
     value: number | boolean,
   ) => {
     setPending(`${id}:${field}`);
-    const result = await updateFieldAction(id, field, value);
+    let result: Awaited<ReturnType<typeof updateFieldAction>>;
+    try {
+      result = await updateFieldAction(id, field, value);
+    } catch (error) {
+      /* No answer came back, so the change may or may not have committed.
+         Re-read and let the row show whatever the database holds. */
+      console.error("[admin/products] field save gave no response:", error);
+      setPending(null);
+      toast.error("Could not confirm that change", "The table has been reloaded with the saved values.");
+      refresh();
+      return;
+    }
 
     setPending(null);
 
@@ -121,9 +132,10 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
       return;
     }
 
-    /* No toast on success. The row already shows the new value, the cell stopped
-       spinning, and a message saying "saved" for every keystroke committed in a table
-       is noise. */
+    /* No toast on a plain success. The row already shows the new value, the cell
+       stopped spinning, and a message saying "saved" for every keystroke committed
+       in a table is noise. A warning means it saved but the shop is behind. */
+    if (result.warning) toast.info("Shop update delayed", result.warning);
     refresh();
   };
 
@@ -137,6 +149,7 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
 
     if (result.ok) {
       toast.success(`Deleted ${pendingDelete.name}`);
+      if (result.warning) toast.info("Shop update delayed", result.warning);
       refresh();
       return;
     }

@@ -259,11 +259,15 @@ export async function getProduct(id: string): Promise<EditableAdminProduct | nul
  *
  * `throwOnError` on each call, and the error surfaced, is what makes the admin form
  * show the failure instead of silently saving half a product.
+ *
+ * Returns the new product's id and nothing more. Everything after the last insert
+ * (cache refresh, reading the row back) belongs to the caller, as a follow-up that
+ * must not be able to report a committed product as unsaved.
  */
 export async function createProduct(
   input: ProductInput,
   productId?: string,
-): Promise<AdminProduct> {
+): Promise<string> {
   const supabase = createAdminClient();
 
   const { data: product, error: productError } = await supabase
@@ -321,12 +325,7 @@ export async function createProduct(
     if (imagesError) rethrow(imagesError, "save its photographs");
   }
 
-  /* Re-read rather than assembling the return value by hand. One round trip is
-     cheaper than the alternative, which is a mapper that has to guess at defaults
-     the database might have changed. */
-  const created = await getProduct(product.id);
-  if (!created) throw new Error(`Created product ${product.id} but could not read it back.`);
-  return created;
+  return product.id;
 }
 
 /** All edit writes succeed or roll back together inside the reviewed RPC. */
@@ -356,11 +355,12 @@ export async function deleteProduct(id: string): Promise<void> {
  */
 export type QuickField = "discount_percent" | "featured" | "active";
 
+/** Write one column. The caller reads the row back, if it wants it, as a follow-up. */
 export async function updateProductField(
   id: string,
   field: QuickField,
   value: number | boolean,
-): Promise<AdminProduct> {
+): Promise<void> {
   const supabase = createAdminClient();
 
   /* Written out per field rather than as `{ [field]: value }`. A computed key
@@ -379,10 +379,6 @@ export async function updateProductField(
 
   const { error } = await supabase.from("products").update(updates).eq("id", id);
   if (error) rethrow(error, `update ${field}`);
-
-  const updated = await getProduct(id);
-  if (!updated) throw new Error(`Updated ${field} on ${id} but could not read it back.`);
-  return updated;
 }
 
 /** Whole numbers from whatever the caller had — a form input is a string. */
