@@ -38,8 +38,20 @@ import { firstError, productEditSchema, productInputSchema, quickFieldEditSchema
  * they can put on screen.
  */
 
-/** The shape every action returns. `data` is only present when `ok` is true. */
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
+/**
+ * The shape every action returns. `data` is only present when `ok` is true.
+ *
+ * `warning` is for a write that committed but whose follow-up work (refreshing
+ * the shop's cache) did not. The change is saved, so it is never an error; it is
+ * a sentence the admin can be shown alongside the success.
+ */
+export type ActionResult<T> =
+  | { ok: true; data: T; warning?: string }
+  | { ok: false; error: string };
+
+/** Shown when a save committed but the shop's cache could not be refreshed. The
+    cached catalogue expires on its own within about 30 seconds. */
+const SHOP_REFRESH_WARNING = "Saved. The shop may show the previous version for up to a minute.";
 
 /**
  * A Postgres error, turned into something worth showing a person.
@@ -69,6 +81,10 @@ function explain(error: unknown, context: string): string {
   }
 
   if (code === "23505" || /duplicate key value violates unique constraint/i.test(message)) {
+    /* A create retried after its first attempt committed reuses the same id. */
+    if (/products_pkey/.test(message)) {
+      return "This product was already created. Open it from the product list.";
+    }
     if (/idx_products_barcode/.test(message)) {
       return "That product code is already assigned to another product.";
     }
@@ -97,20 +113,60 @@ function explain(error: unknown, context: string): string {
   return "Something went wrong saving that. The details are in the server log.";
 }
 
-/** Auth, then delegate. Keeps the four actions from repeating themselves. */
-async function guarded<T>(
+/** What a write hands back: its data, and a warning if a follow-up failed. */
+type Saved<T> = { data: T; warning?: string };
+
+/**
+ * Auth, then delegate. Keeps the actions from repeating themselves.
+ *
+ * Anything that throws in here is reported as a failure, so `run` must only throw
+ * for things that really did stop the change: auth, validation and the database
+ * write itself. Work after the write goes through `followUp`, which cannot throw.
+ */
+async function guardedSave<T>(
   what: string,
-  run: () => Promise<T>,
+  run: () => Promise<Saved<T>>,
   authorize = requireAdminUser,
 ): Promise<ActionResult<T>> {
   try {
     await authorize();
-    return { ok: true, data: await run() };
+    const { data, warning } = await run();
+    return warning ? { ok: true, data, warning } : { ok: true, data };
   } catch (error) {
     /* A thrown redirect from `requireAdminUser` is not an error to report — it is
        navigation, and re-wrapping it would turn a redirect into a toast. */
     if (isRedirect(error)) throw error;
     return { ok: false, error: explain(error, what) };
+  }
+}
+
+/** `guardedSave` for reads and for writes with no follow-up. */
+async function guarded<T>(
+  what: string,
+  run: () => Promise<T>,
+  authorize = requireAdminUser,
+): Promise<ActionResult<T>> {
+  return guardedSave(what, async () => ({ data: await run() }), authorize);
+}
+
+/**
+ * Work that runs after a write has committed: cache invalidation and read-backs.
+ *
+ * The change is already in the database, so a failure here is logged and handed
+ * back as `ok: false` for the caller to turn into a warning. It must never become
+ * "did not save": that invites a retry, and the retry carries the edit snapshot
+ * from before this save, which the database now rightly rejects as stale.
+ */
+async function followUp<T>(
+  what: string,
+  step: string,
+  run: () => T | Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false }> {
+  try {
+    return { ok: true, value: await run() };
+  } catch (error) {
+    console.error(`[admin/products] ${what}: saved, but ${step} failed:`, error);
+    return { ok: false };
   }
 }
 
@@ -139,9 +195,16 @@ export async function createProductAction(
     const id = z.uuid().optional().safeParse(productId);
     if (!id.success) throw new ValidationError("Invalid product ID.");
 
-    const created = await createProductRow(parsed.data as ProductInput, id.data);
-    revalidateShop();
-    return created;
+    const createdId = await createProductRow(parsed.data as ProductInput, id.data);
+
+    /* Committed. Nothing below may report the product as unsaved. */
+    const shop = await followUp("createProduct", "the shop refresh", revalidateShop);
+    const product = await followUp("createProduct", "the read-back", () => getProduct(createdId));
+
+    return {
+      data: (product.ok && product.value) || { id: createdId },
+      warning: shop.ok ? undefined : SHOP_REFRESH_WARNING,
+    };
   });
 }
 
@@ -158,20 +221,31 @@ export async function updateProductAction(
       throw new ValidationError(message);
     }
 
+    /* One atomic RPC: every edit commits or none does. */
     const updated = await updateProductRow(id, parsed.data);
-    revalidateShop();
-    revalidateProductPage(parsed.data.category, parsed.data.slug);
-    return updated;
+
+    /* Committed. Separate follow-ups, so one failing does not skip the other. */
+    const shop = await followUp("updateProduct", "the shop refresh", revalidateShop);
+    const page = await followUp("updateProduct", "the product page refresh", () =>
+      revalidateProductPage(parsed.data.category, parsed.data.slug),
+    );
+
+    return {
+      data: updated,
+      warning: shop.ok && page.ok ? undefined : SHOP_REFRESH_WARNING,
+    };
   }, () => requireAdminRole("owner"));
 }
 
 export async function deleteProductAction(id: string): Promise<ActionResult<null>> {
-  return guarded("deleteProduct", async () => {
+  return guardedSave("deleteProduct", async () => {
     if (!id) throw new ValidationError("No product was named to delete.");
 
     await deleteProductRow(id);
-    revalidateShop();
-    return null;
+
+    /* Deleted. A failed cache refresh must not report the delete as failed. */
+    const shop = await followUp("deleteProduct", "the shop refresh", revalidateShop);
+    return { data: null, warning: shop.ok ? undefined : SHOP_REFRESH_WARNING };
   });
 }
 
@@ -189,7 +263,7 @@ export async function updateFieldAction(
   field: unknown,
   value: unknown,
 ): Promise<ActionResult<unknown>> {
-  return guarded("updateProductField", async () => {
+  return guardedSave("updateProductField", async () => {
     if (!id) throw new ValidationError("No product was named to update.");
 
     const parsed = quickFieldEditSchema.safeParse({ field, value });
@@ -213,12 +287,19 @@ export async function updateFieldAction(
       }
     }
 
-    const updated = await updateProductFieldRow(id, parsed.data.field as QuickField, numeric);
+    await updateProductFieldRow(id, parsed.data.field as QuickField, numeric);
 
-    revalidateShop();
-    revalidatePath("/admin", "layout");
+    /* Committed. The table re-reads itself with `router.refresh()` after every
+       save, so neither the admin refresh nor the read-back can leave it showing
+       the wrong value; only the shop refresh is worth a warning. */
+    const shop = await followUp("updateProductField", "the shop refresh", revalidateShop);
+    await followUp("updateProductField", "the admin refresh", () => revalidatePath("/admin", "layout"));
+    const product = await followUp("updateProductField", "the read-back", () => getProduct(id));
 
-    return updated;
+    return {
+      data: product.ok ? product.value : null,
+      warning: shop.ok ? undefined : SHOP_REFRESH_WARNING,
+    };
   });
 }
 

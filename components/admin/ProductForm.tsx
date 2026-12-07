@@ -85,6 +85,13 @@ function fileNameFromUrl(url: string): string {
   return decodeURIComponent(url.split("?")[0].split("/").pop() ?? "");
 }
 
+/**
+ * Photos uploaded at once from a batch. Three keeps a phone's connection busy
+ * without starving it: each photo is itself two parallel requests (the card and
+ * the original), so this is six requests in flight at most.
+ */
+const UPLOAD_CONCURRENCY = 3;
+
 type ColorDraft = {
   /** Stable key for React. The database id is unknown for a colour being created. */
   key: string;
@@ -110,8 +117,8 @@ type ColorDraft = {
   previews?: Partial<Record<Angle, string>>;
   /** Slot -> the name of the file in that slot, so a pick can be verified. */
   fileNames?: Partial<Record<Angle, string>>;
-  /** Slot currently uploading. One at a time, so the grid does not flicker. */
-  uploading?: Angle;
+  /** Slots whose upload is in flight. Up to `UPLOAD_CONCURRENCY` at once. */
+  uploading?: Angle[];
   error?: string;
 };
 
@@ -208,6 +215,11 @@ export function ProductForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  /* Which colour is uploading a batch, how many of its photos have started, and
+     how many there are. Drives the "Uploading 2 of 6…" status. */
+  const [uploadProgress, setUploadProgress] = useState<
+    { colorKey: string; started: number; total: number } | null
+  >(null);
   const uploadLock = useRef(false);
   const nextKey = useRef(colors.length);
 
@@ -267,7 +279,7 @@ export function ProductForm({
        them — changing category must never silently hide a saved image. */
     setColors((current) =>
       current.map((color) =>
-        Object.values(color.images).some(Boolean) || color.uploading
+        Object.values(color.images).some(Boolean) || color.uploading?.length
           ? color
           : { ...color, slots: categoryAngles(nextCategory) },
       ),
@@ -347,7 +359,7 @@ export function ProductForm({
   const removeImageSlot = (colorKey: string, angle: Angle) => {
     const color = colors.find((entry) => entry.key === colorKey);
     if (!color) return;
-    if (color.uploading === angle) {
+    if (color.uploading?.includes(angle)) {
       toast.error("Upload still running", "Wait for this photograph to finish first.");
       return;
     }
@@ -392,33 +404,51 @@ export function ProductForm({
     const id = (productId.current ??= crypto.randomUUID());
 
     /* Show the pick immediately — a blob preview and its name — so the file can
-       be confirmed before the upload has even finished. */
+       be confirmed before the upload has even finished. Every update here is
+       functional and touches only this angle, because up to three uploads for the
+       same colour run at once and must not overwrite each other's slots. */
     const previewUrl = URL.createObjectURL(file);
-    updateColor(colorKey, {
-      uploading: angle,
-      previews: { [angle]: previewUrl },
-    });
+    setColors((current) =>
+      current.map((entry) =>
+        entry.key === colorKey
+          ? {
+              ...entry,
+              uploading: [...(entry.uploading ?? []), angle],
+              previews: { ...entry.previews, [angle]: previewUrl },
+            }
+          : entry,
+      ),
+    );
 
     try {
       const url = await uploadProductImage(file, id, color.key, color.name, angle);
       setColors((current) =>
-        current.map((entry) => {
-          if (entry.key !== colorKey) return entry;
-          const previews = { ...entry.previews };
-          delete previews[angle];
-          return {
-            ...entry,
-            images: { ...entry.images, [angle]: url },
-            fileNames: { ...entry.fileNames, [angle]: file.name },
-            previews,
-          };
-        }),
+        current.map((entry) =>
+          entry.key === colorKey
+            ? {
+                ...entry,
+                images: { ...entry.images, [angle]: url },
+                fileNames: { ...entry.fileNames, [angle]: file.name },
+              }
+            : entry,
+        ),
       );
     } catch (error) {
       return `Upload failed for ${file.name}. ${error instanceof Error ? error.message : "Try again."}`;
     } finally {
       URL.revokeObjectURL(previewUrl);
-      updateColor(colorKey, { uploading: undefined, previews: {} });
+      setColors((current) =>
+        current.map((entry) => {
+          if (entry.key !== colorKey) return entry;
+          const previews = { ...entry.previews };
+          if (previews[angle] === previewUrl) delete previews[angle];
+          return {
+            ...entry,
+            uploading: entry.uploading?.filter((slot) => slot !== angle),
+            previews,
+          };
+        }),
+      );
     }
   };
 
@@ -436,23 +466,48 @@ export function ProductForm({
 
     uploadLock.current = true;
     setIsUploadingImages(true);
+    setUploadProgress({ colorKey: color.key, started: 0, total: files.length });
     updateColor(color.key, {
       slots: [...new Set([...color.slots, ...angles.slice(0, files.length)])],
       error: undefined,
     });
 
-    const problems: string[] = [];
-    try {
-      for (const [index, file] of files.entries()) {
-        const problem = await uploadAngle(color.key, angles[index], file);
-        if (problem) problems.push(problem);
+    /* Indexed, so the messages read in the order the files were picked even
+       though the uploads finish in whatever order the network allows. */
+    const problems: (string | undefined)[] = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < files.length) {
+        const index = next++;
+        setUploadProgress((current) => current && { ...current, started: current.started + 1 });
+        try {
+          problems[index] = await uploadAngle(color.key, angles[index], files[index]);
+        } catch (error) {
+          problems[index] = `Upload failed for ${files[index].name}. ${error instanceof Error ? error.message : "Try again."}`;
+        }
       }
-      if (problems.length) updateColor(color.key, { error: problems.join(" ") });
+    };
+
+    try {
+      await Promise.all(
+        Array.from({ length: Math.min(UPLOAD_CONCURRENCY, files.length) }, worker),
+      );
+      const messages = problems.filter(Boolean);
+      if (messages.length) updateColor(color.key, { error: messages.join(" ") });
     } finally {
       uploadLock.current = false;
       setIsUploadingImages(false);
+      setUploadProgress(null);
     }
   };
+
+  /* "Uploading 2 of 6…" — the count of photos started, so with three in flight
+     it reads as the place the batch has reached. */
+  const uploadStatus = uploadProgress
+    ? uploadProgress.total === 1
+      ? "Uploading photo…"
+      : `Uploading ${Math.max(1, uploadProgress.started)} of ${uploadProgress.total}…`
+    : null;
 
   const removeImage = (colorKey: string, angle: Angle) => {
     /* A blob still pending for this slot is ours to release. */
@@ -547,14 +602,37 @@ export function ProductForm({
 
     setIsSaving(true);
 
-    const result = edit
-      ? await updateProductAction(edit.id, parsed.data)
-      : await createProductAction(parsed.data, productId.current);
+    let result: Awaited<ReturnType<typeof updateProductAction>>;
+    try {
+      result = edit
+        ? await updateProductAction(edit.id, parsed.data)
+        : await createProductAction(parsed.data, productId.current);
+    } catch (error) {
+      /* No answer came back: the connection dropped or the server gave up. The
+         save may well have committed, so this is not "did not save". Refreshing
+         re-reads the product, which replaces `initialData.editSnapshot` with the
+         database's current one; saving again then applies these same values
+         instead of tripping the stale-edit check against a snapshot this very
+         save may have superseded. */
+      console.error("[admin/products] save gave no response:", error);
+      setIsSaving(false);
+      router.refresh();
+      toast.error(
+        "Could not confirm the save",
+        mode === "create"
+          ? "The product may have been created. Check the product list before trying again."
+          : "The latest saved version has been reloaded. Check your changes, then save again if needed.",
+      );
+      return;
+    }
 
     if (result.ok) {
       toast.success(mode === "create" ? "Product created" : "Product saved", name);
+      if (result.warning) toast.info("Shop update delayed", result.warning);
       /* `refresh` before `push`: the list has to re-read before it is rendered, or
-         it shows the collection from before the save. */
+         it shows the collection from before the save. `isSaving` stays true until
+         the navigation lands, so the form cannot be submitted a second time with
+         the snapshot this save has just made stale. */
       router.refresh();
       router.push("/admin/products");
       return;
@@ -777,6 +855,7 @@ export function ProductForm({
               onChange={(patch) => updateColor(color.key, patch)}
               onRemove={initialData?.colors.some(({ id }) => id === color.key) ? undefined : () => removeColor(color.key)}
               uploadsDisabled={isUploadingImages || isSaving}
+              uploadStatus={uploadProgress?.colorKey === color.key ? uploadStatus : null}
               onUpload={(angle, file) => void handleUploads(color, [file], angle)}
               onUploadBatch={(files) => void handleUploads(color, files)}
               onRemoveImage={(angle) => removeImage(color.key, angle)}
@@ -808,13 +887,24 @@ export function ProductForm({
           photograph of the third colourway. */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
-          <p className="hidden text-xs text-muted sm:block">
+          {/* Upload progress takes this spot while a batch runs, on every width:
+              it is the reason Save is disabled, so it belongs beside Save. */}
+          <p aria-live="polite" className={`text-xs text-muted ${uploadStatus ? "flex items-center gap-1.5" : "hidden sm:block"}`}>
+            {uploadStatus ? (
+              <>
+                <Loader2 size={13} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+                {uploadStatus}
+              </>
+            ) : (
+              <>
             {colors.length} {colors.length === 1 ? "colour" : "colours"} ·{" "}
             {colors.reduce(
               (total, color) => total + Object.values(color.images).filter(Boolean).length,
               0,
             )}{" "}
             photographs
+              </>
+            )}
           </p>
 
           <div className="ml-auto flex items-center gap-2">
@@ -890,6 +980,7 @@ function ColorBlock({
   onChange,
   onRemove,
   uploadsDisabled,
+  uploadStatus,
   onUpload,
   onUploadBatch,
   onRemoveImage,
@@ -905,6 +996,8 @@ function ColorBlock({
   onChange: (patch: Partial<ColorDraft>) => void;
   onRemove?: () => void;
   uploadsDisabled: boolean;
+  /** "Uploading 2 of 6…" while this colour's batch runs, otherwise null. */
+  uploadStatus: string | null;
   onUpload: (angle: Angle, file: File) => void;
   onUploadBatch: (files: File[]) => void;
   onRemoveImage: (angle: Angle) => void;
@@ -1037,8 +1130,17 @@ function ColorBlock({
         }}
         className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted hover:border-primary focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
       >
-        <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
-        Drop photos or choose files for this colour
+        {uploadStatus ? (
+          <>
+            <Loader2 size={18} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+            {uploadStatus}
+          </>
+        ) : (
+          <>
+            <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
+            Drop photos or choose files for this colour
+          </>
+        )}
       </button>
       <input
         ref={batchInput}
@@ -1065,7 +1167,7 @@ function ColorBlock({
             const shown = preview ?? url;
             const fileName =
               color.fileNames?.[angle] ?? (url ? fileNameFromUrl(url) : undefined);
-            const isUploading = color.uploading === angle;
+            const isUploading = color.uploading?.includes(angle) ?? false;
 
             return (
               <li key={angle}>
