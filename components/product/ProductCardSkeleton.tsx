@@ -26,7 +26,7 @@ type ProductCardSkeletonProps = {
 export function ProductCardSkeleton({ className = "" }: ProductCardSkeletonProps) {
   return (
     <div className={`flex flex-col rounded-lg ${className}`}>
-      <div className="aspect-[5/4] sm:aspect-square rounded-lg bg-border/40" />
+      <div className="aspect-[3/4] rounded-lg bg-border/40" />
 
       <div className="flex flex-1 flex-col gap-1.5 pt-2 pb-3 sm:gap-2 sm:pt-3 sm:pb-4">
         {/* The five angle dots, as five small blocks. */}

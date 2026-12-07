@@ -19,8 +19,8 @@ type ProductImageProps = {
   /** Product name, used in the alt text. */
   productName: string;
   angle: Angle;
-  /** Sizing behaviour. `fill` fills the parent; `card` gives the card its square. */
-  sizing?: "fill" | "square";
+  /** Sizing behaviour. `fill` fills the parent; `portrait` is a full-width 3:4 frame. */
+  sizing?: "fill" | "portrait";
   className?: string;
   /** Animate in on mount. Used by the angle swiper, not by grid cards. */
   animateIn?: boolean;
@@ -47,7 +47,7 @@ export function ProductImage({
    * rather than the stamped one ("Side L"). */
   const alt = `${productName} in ${colorName}, ${angleSpoken(angle)} view`;
 
-  const frame = sizing === "square" ? "relative aspect-square w-full" : "relative size-full";
+  const frame = sizing === "portrait" ? "relative aspect-[3/4] w-full" : "relative size-full";
 
   if (src) {
     /* Keyed on the source so a changed URL — including a replacement upload's
