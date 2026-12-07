@@ -188,7 +188,12 @@ export function ProductDetail({ product }: ProductDetailProps) {
                  the browser never paints. */
               style={{ visibility: hasArrived ? "visible" : "hidden" }}
             >
-              <div>
+              {/* Photos are portrait 3:4, so a full-width frame in a wide
+                  column is taller than the screen. From md the frame is
+                  narrowed (never cropped) until the photo and the swipe
+                  controls under it fit the first screen: about 10rem of
+                  header and back link above, 4rem of controls below. */}
+              <div className="md:mx-auto md:max-w-[calc((100svh-14rem)*3/4)]">
                 <div className="relative overflow-hidden rounded-lg">
                   <AngleSwiper
                     productName={product.name}

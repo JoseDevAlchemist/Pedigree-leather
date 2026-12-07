@@ -79,7 +79,7 @@ export function AngleSwiper({
         style={{ cursor: reduceMotion ? "default" : "grab" }}
         role="group"
         aria-roledescription="carousel"
-        className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-lg bg-card select-none"
+        className="relative aspect-[3/4] w-full touch-pan-y overflow-hidden rounded-lg bg-card select-none"
         aria-label={`${productName} in ${color.name}, ${angleSpoken(angle)} view`}
       >
         {/* Keyed on colour and angle so a change fades rather than swaps. The
@@ -101,6 +101,10 @@ export function AngleSwiper({
               productName={productName}
               angle={angle}
               loading="eager"
+              /* Full width on a phone, half the page from md, and never wider
+                 than 560px from lg (the column, or less when the frame is
+                 capped to the viewport's height). */
+              sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
             />
           </motion.div>
         </AnimatePresence>

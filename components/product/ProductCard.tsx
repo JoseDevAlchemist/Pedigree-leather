@@ -157,12 +157,14 @@ export function ProductCard({ product, className = "", priority = false, showDis
           `SharedImageTransition.tsx` about why nothing here carries a
           `layoutId`.
 
-          The well owns the aspect ratio, not the image. Every child below is
+          The well owns the aspect ratio, not the image: 3:4, the shape every
+          product photo is shot at, so `object-cover` fills it without
+          cropping. Every child below is
           `absolute inset-0`, which contributes no height — leaving the ratio on
           `ProductImage` gave this div a height of zero and collapsed the card. */}
       <div
         ref={imageRef}
-        className="relative group aspect-[5/4] sm:aspect-square overflow-hidden rounded-lg"
+        className="relative group aspect-[3/4] overflow-hidden rounded-lg"
         style={{ boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.06)" }}
       >
         <AnimatePresence initial={false} mode="sync">
@@ -175,7 +177,7 @@ export function ProductCard({ product, className = "", priority = false, showDis
             className="absolute inset-0"
           >
             <ProductImage
-              /* `fill`, not `square`: the well above already carries the aspect
+              /* `fill`, not `portrait`: the well above already carries the aspect
                  ratio, so the layer just fills it. */
               sizing="fill"
               src={color.images[angle] ?? null}

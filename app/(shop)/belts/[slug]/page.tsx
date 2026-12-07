@@ -33,8 +33,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       images: [
         {
           url: imageUrl,
-          width: 800,
-          height: 800,
+          /* Product photos are shot portrait, 900×1200. */
+          width: 900,
+          height: 1200,
           alt: product.name,
         },
       ],
