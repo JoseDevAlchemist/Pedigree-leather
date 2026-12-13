@@ -2,8 +2,10 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect } from "react";
 
 import { angleAt, angleSpoken, isFirstIndex, isLastIndex, stepIndex } from "@/lib/angles";
+import { originalProductImageUrl, productPhotoVariant } from "@/lib/product-image-url";
 import type { Angle, ColorVariant } from "@/lib/types";
 
 import { AngleDots } from "@/components/product/AngleDots";
@@ -14,6 +16,76 @@ import { ProductImage } from "@/components/product/ProductImage";
    alone catches both. */
 const SWIPE_DISTANCE = 48;
 const SWIPE_VELOCITY = 380;
+
+/* Full width on a phone, half the page from md, and never wider than 560px
+   from lg (the column, or less when the frame is capped to the viewport's
+   height). Shared by the visible photo and the preloads, so both pick the
+   same file from the srcset and the preloaded one is a cache hit. */
+const GALLERY_SIZES = "(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw";
+
+/**
+ * Fetch this colour's other views into the browser cache once the page has
+ * finished loading, so an arrow or swipe shows the next view straight away.
+ *
+ * Waits for `load` and then for an idle moment, so the preloads never compete
+ * with the photo on screen or the rest of the page. Each detached image gets
+ * the same `srcset`/`sizes` as `ProductImage`, so the browser chooses the
+ * same file it will later display.
+ */
+function usePreloadViews(color: ColorVariant, angles: readonly Angle[], visible: Angle) {
+  useEffect(() => {
+    const sources = angles
+      .filter((angle) => angle !== visible)
+      .flatMap((angle) => {
+        const src = color.images[angle];
+        return src ? [originalProductImageUrl(src)] : [];
+      });
+    if (sources.length === 0) return;
+
+    let cancelled = false;
+    let cancelScheduled = () => {};
+    const images: HTMLImageElement[] = [];
+
+    const preload = () => {
+      if (cancelled) return;
+      for (const src of sources) {
+        const image = new Image();
+        image.decoding = "async";
+        const variant = productPhotoVariant(src);
+        if (variant) {
+          image.sizes = GALLERY_SIZES;
+          image.srcset = `${variant.url} ${variant.cardWidth}w, ${src} ${variant.originalWidth}w`;
+        }
+        image.src = src;
+        images.push(image);
+      }
+    };
+    const schedule = () => {
+      /* Safari has no requestIdleCallback; a short timeout stands in. */
+      if (typeof window.requestIdleCallback === "function") {
+        const id = window.requestIdleCallback(preload, { timeout: 2000 });
+        cancelScheduled = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(preload, 300);
+        cancelScheduled = () => window.clearTimeout(id);
+      }
+    };
+
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      cancelScheduled();
+      /* Stop any preload still downloading for a colour no longer shown. */
+      for (const image of images) image.src = "";
+    };
+    /* Only a new colour or roll restarts this: moving between views of the
+       same colour must not cancel the downloads that make it instant. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [color, angles]);
+}
 
 type AngleSwiperProps = {
   productName: string;
@@ -55,6 +127,8 @@ export function AngleSwiper({
   const angle: Angle = angleAt(angleIndex, angles);
   const isFirst = isFirstIndex(angleIndex, count);
   const isLast = isLastIndex(angleIndex, count);
+
+  usePreloadViews(color, angles, angle);
 
   return (
     <div className={className}>
@@ -100,11 +174,11 @@ export function AngleSwiper({
               colorName={color.name}
               productName={productName}
               angle={angle}
+              /* The photo on screen is the page's main image: fetch it first.
+                 The other views follow once the page has loaded. */
               loading="eager"
-              /* Full width on a phone, half the page from md, and never wider
-                 than 560px from lg (the column, or less when the frame is
-                 capped to the viewport's height). */
-              sizes="(min-width: 1024px) 560px, (min-width: 768px) 50vw, 100vw"
+              fetchPriority="high"
+              sizes={GALLERY_SIZES}
             />
           </motion.div>
         </AnimatePresence>
