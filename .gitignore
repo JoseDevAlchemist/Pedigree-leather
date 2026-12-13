@@ -44,3 +44,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent skills (kept on disk, not in git)
+.agents/
+skills-lock.json
