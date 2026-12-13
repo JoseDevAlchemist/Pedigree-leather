@@ -10,7 +10,7 @@ const key = "product-images/product-id/Tan%20%23%3F%25";
 
 const savedOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL;
 process.env.NEXT_PUBLIC_SUPABASE_URL = configuredOrigin + "/";
-const { originalProductImageUrl } = await import("../lib/product-image-url.ts");
+const { originalProductImageUrl, productThumbnailUrl } = await import("../lib/product-image-url.ts");
 delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 const { originalProductImageUrl: withoutConfiguredOrigin } = await import(
   "../lib/product-image-url.ts?without-configured-origin"
@@ -50,4 +50,17 @@ test("keeps local assets, previews and unrelated URLs intact", () => {
     "https://cdn.example/prefix/storage/v1/render/image/public/photo.jpg",
   ];
   for (const src of sources) assert.equal(originalProductImageUrl(src), src);
+});
+
+test("thumbnails use the small stored copy when the photo has one", () => {
+  const base = origin + originalPath + "product-images/p/black-front-1234";
+  assert.equal(productThumbnailUrl(base + "-r540x900.webp?v=2"), base + "-card.webp?v=2");
+  assert.equal(productThumbnailUrl(origin + legacyPath + "product-images/p/x-r540x900.webp"),
+    origin + originalPath + "product-images/p/x-card.webp");
+});
+
+test("thumbnails fall back to the original when there is no small copy", () => {
+  const src = origin + originalPath + "product-images/p/black-back.webp?v=1";
+  assert.equal(productThumbnailUrl(src), src);
+  assert.equal(productThumbnailUrl("blob:https://store.example/upload"), "blob:https://store.example/upload");
 });

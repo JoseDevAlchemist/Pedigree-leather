@@ -11,7 +11,7 @@ import { deleteProductAction, updateFieldAction } from "@/lib/actions/products";
 import type { AdminProduct } from "@/lib/mappers";
 import type { inventoryDefaults } from "@/lib/settings-schema";
 import { formatPrice } from "@/lib/format";
-import { originalProductImageUrl } from "@/lib/product-image-url";
+import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-image-url";
 
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/Toast";
@@ -578,10 +578,15 @@ function ProductThumb({ product }: { product: AdminProduct }) {
 
   return (
     <Image
-      src={originalProductImageUrl(src)}
+      /* A 44px thumbnail: the small stored copy, not the full photo. */
+      src={productThumbnailUrl(src)}
       alt=""
       width={44}
       height={44}
+      onError={(event) => {
+        const original = originalProductImageUrl(src);
+        if (event.currentTarget.src !== original) event.currentTarget.src = original;
+      }}
       className="size-11 rounded-lg object-cover"
       style={{ boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.08)" }}
     />

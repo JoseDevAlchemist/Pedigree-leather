@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import { formatPrice } from "@/lib/format";
-import { originalProductImageUrl } from "@/lib/product-image-url";
+import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-image-url";
 import { cartLineKey, MAX_QUANTITY_PER_ITEM, useCartStore, useCartCount, useCartSubtotal } from "@/lib/store/cart";
 
 import { useCartDrawer } from "@/components/cart/CartDrawerProvider";
@@ -263,15 +263,17 @@ function CartLineThumbnail({
     >
       {image ? (
         <Image
-          src={originalProductImageUrl(image)}
+          src={productThumbnailUrl(image)}
           alt=""
           width={64}
           height={64}
           className="size-16 object-cover"
-          /* If the photo fails to load, the colour block underneath is
-             the same fallback the product grid uses. */
+          /* The small copy first, then the original. If that fails too, the
+             colour block underneath is the same fallback the grid uses. */
           onError={(event) => {
-            event.currentTarget.style.display = "none";
+            const original = originalProductImageUrl(image);
+            if (event.currentTarget.src !== original) event.currentTarget.src = original;
+            else event.currentTarget.style.display = "none";
           }}
         />
       ) : null}

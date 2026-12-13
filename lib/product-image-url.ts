@@ -35,3 +35,18 @@ export function productPhotoVariant(src: string) {
     originalWidth: Number(match[2]),
   };
 }
+
+/**
+ * The smallest stored copy of a photo, for thumbnails (admin lists, cart,
+ * checkout). That is the `-card.webp` copy (about 540px wide, roughly 40% of
+ * the original's bytes) when the photo has one, otherwise the original.
+ *
+ * Supabase image transformations are not enabled on this project and the
+ * Next.js optimizer is deliberately off, so a stored copy is the only way to
+ * send fewer bytes. Callers should fall back to `originalProductImageUrl` if
+ * the copy fails to load.
+ */
+export function productThumbnailUrl(src: string): string {
+  const original = originalProductImageUrl(src);
+  return productPhotoVariant(original)?.url ?? original;
+}

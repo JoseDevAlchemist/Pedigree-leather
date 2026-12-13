@@ -11,7 +11,7 @@ import { z } from "zod";
 import { useCartDrawer } from "@/components/cart/CartDrawerProvider";
 import { cartLineKey, useCartStore, useCartSubtotal } from "@/lib/store/cart";
 import { formatPrice } from "@/lib/format";
-import { originalProductImageUrl } from "@/lib/product-image-url";
+import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-image-url";
 import { createOrderAction } from "@/lib/actions/orders";
 import {
   KENYAN_PHONE_PREFIX,
@@ -587,13 +587,15 @@ export default function CheckoutPage() {
                     >
                       {item.image && (
                         <Image
-                          src={originalProductImageUrl(item.image)}
+                          src={productThumbnailUrl(item.image)}
                           alt=""
                           width={64}
                           height={64}
                           className="size-16 object-cover"
                           onError={(event) => {
-                            event.currentTarget.style.display = "none";
+                            const original = originalProductImageUrl(item.image!);
+                            if (event.currentTarget.src !== original) event.currentTarget.src = original;
+                            else event.currentTarget.style.display = "none";
                           }}
                         />
                       )}

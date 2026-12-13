@@ -10,7 +10,7 @@ import { createProductAction, updateProductAction } from "@/lib/actions/products
 import { ALL_ANGLES, angleOrder, categoryAngles } from "@/lib/angles";
 import { uploadProductImage } from "@/lib/upload";
 import type { EditableAdminProduct } from "@/lib/mappers";
-import { originalProductImageUrl } from "@/lib/product-image-url";
+import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-image-url";
 import type { Angle, Category, Product } from "@/lib/types";
 import { productEditSchema, productInputSchema } from "@/lib/validation";
 
@@ -1200,10 +1200,16 @@ function ColorBlock({
                   {shown ? (
                     <>
                       <Image
-                        src={originalProductImageUrl(shown)}
+                        /* A slot tile, so the small stored copy. A blob preview
+                           has no copy and is returned unchanged. */
+                        src={productThumbnailUrl(shown)}
                         alt={`${color.name || "Colour"} ${angleLabel(angle)}`}
                         fill
                         unoptimized
+                        onError={(event) => {
+                          const original = originalProductImageUrl(shown);
+                          if (event.currentTarget.src !== original) event.currentTarget.src = original;
+                        }}
                         className="object-cover"
                       />
 
