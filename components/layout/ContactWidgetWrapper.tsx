@@ -1,3 +1,4 @@
+import { email as contactEmail } from "@/lib/contact";
 import { getShopConfig } from "@/lib/shop-config";
 import { ContactWidget } from "@/components/layout/ContactWidget";
 
@@ -16,7 +17,7 @@ export async function ContactWidgetWrapper() {
       instagramUrl={config.instagramUrl || "https://instagram.com/pedigreeleather"}
       phoneNumber={config.phone.replace(/\D/g, "")}
       phoneDisplay={config.phone}
-      email={config.supportEmail || config.email || "hello@pedigree.co.ke"}
+      email={config.supportEmail || config.email || contactEmail}
     />
   );
 }

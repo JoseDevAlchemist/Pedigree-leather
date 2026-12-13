@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, MessageCircle, Phone, Camera } from "lucide-react";
 
+import { email as contactEmail } from "@/lib/contact";
 import { getShopConfig } from "@/lib/shop-config";
 
 export const metadata: Metadata = {
@@ -105,12 +106,12 @@ export default async function ContactPage() {
               </span>
               <div>
                 <h3 className="font-semibold text-foreground">Email us</h3>
-                <p className="text-sm text-muted">{config.supportEmail || config.email || "hello@pedigree.co.ke"}</p>
+                <p className="text-sm text-muted">{config.supportEmail || config.email || contactEmail}</p>
               </div>
             </div>
             <p className="text-sm text-muted">We reply within 24 hours</p>
             <a
-              href={`mailto:${config.supportEmail || config.email || "hello@pedigree.co.ke"}`}
+              href={`mailto:${config.supportEmail || config.email || contactEmail}`}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
             >
               <Mail aria-hidden="true" className="size-4" />
@@ -164,10 +165,10 @@ export default async function ContactPage() {
               <div>
                 <p className="font-medium text-foreground">Email</p>
                 <a
-                  href={`mailto:${config.supportEmail || config.email || "hello@pedigree.co.ke"}`}
+                  href={`mailto:${config.supportEmail || config.email || contactEmail}`}
                   className="text-muted hover:text-primary transition-colors"
                 >
-                  {config.supportEmail || config.email || "hello@pedigree.co.ke"}
+                  {config.supportEmail || config.email || contactEmail}
                 </a>
               </div>
             </div>

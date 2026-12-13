@@ -9,11 +9,14 @@
  * These constants serve as fallbacks when the DB is unavailable or during build.
  */
 
+import { email as contactEmail } from "@/lib/contact";
+
 export const SHOP = {
   name: "Pedigree Leather",
   phone: "+254 791 004 004",
   whatsapp: "254791004004",
-  email: "hello@pedigree.co.ke",
+  /* One address everywhere: lib/contact.ts owns it. */
+  email: contactEmail,
   address: "Rosslyn Luxury Mall, Annex 2, Shop RLM 48, Nairobi, Kenya",
   googleMapsUrl: "#",
 } as const;

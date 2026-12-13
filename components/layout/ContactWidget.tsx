@@ -23,7 +23,7 @@ import { usePathname } from "next/navigation";
  * 1. WhatsApp us — "Fastest reply" — wa.me link
  * 2. Instagram — "@pedigreeleather" — Instagram profile link
  * 3. Call us — "+254 791 004 004" — tel: link
- * 4. Email us — "hello@pedigree.co.ke" — mailto: link
+ * 4. Email us — the shop email (lib/contact.ts) — mailto: link
  *
  * Reads phone/WhatsApp/email from getShopConfig() (via props from server component).
  * Hidden on /admin routes.
