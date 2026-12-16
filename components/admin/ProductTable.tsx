@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Pencil, Star, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
 import { deleteProductAction, updateFieldAction } from "@/lib/actions/products";
+import { nextProductSort, sortProducts } from "@/lib/admin-product-sort";
+import type { ProductSort, ProductSortKey } from "@/lib/admin-product-sort";
 import type { AdminProduct } from "@/lib/mappers";
 import type { inventoryDefaults } from "@/lib/settings-schema";
 import { formatPrice } from "@/lib/format";
@@ -15,6 +16,7 @@ import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-imag
 
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/Toast";
+import { Toggle } from "@/components/admin/Toggle";
 
 /**
  * The product table.
@@ -40,9 +42,7 @@ import { useToast } from "@/components/admin/Toast";
  * shows the old number rather than a number that is quietly wrong.
  */
 
-type SortKey = "name" | "category" | "basePrice" | "totalStock" | "createdAt";
-
-const COLUMNS: { key: SortKey; label: string; align: "left" | "right"; sortable: boolean }[] = [
+const COLUMNS: { key: ProductSortKey; label: string; align: "left" | "right"; sortable: boolean }[] = [
   { key: "name", label: "Product", align: "left", sortable: true },
   { key: "category", label: "Type", align: "left", sortable: true },
   { key: "basePrice", label: "Price", align: "right", sortable: true },
@@ -50,14 +50,21 @@ const COLUMNS: { key: SortKey; label: string; align: "left" | "right"; sortable:
   { key: "createdAt", label: "Added", align: "right", sortable: true },
 ];
 
-export function ProductTable({ products, inventory }: { products: AdminProduct[]; inventory: typeof inventoryDefaults }) {
+export function ProductTable({
+  products,
+  inventory,
+  sort,
+  onSortChange,
+}: {
+  products: AdminProduct[];
+  inventory: typeof inventoryDefaults;
+  /** Owned by the page so the grid view keeps the same order. */
+  sort: ProductSort;
+  onSortChange: (sort: ProductSort) => void;
+}) {
   const router = useRouter();
   const toast = useToast();
 
-  const [sort, setSort] = useState<{ key: SortKey; direction: "asc" | "desc" }>({
-    key: "createdAt",
-    direction: "desc",
-  });
   const [pending, setPending] = useState<string | null>(null);
   const [isRefreshing, startTransition] = useTransition();
   const [pendingDelete, setPendingDelete] = useState<AdminProduct | null>(null);
@@ -73,36 +80,9 @@ export function ProductTable({ products, inventory }: { products: AdminProduct[]
    */
   const refresh = () => startTransition(() => router.refresh());
 
-  const sorted = useMemo(() => {
-    const factor = sort.direction === "asc" ? 1 : -1;
-    return [...products].sort((a, b) => {
-      switch (sort.key) {
-        case "name":
-          return a.name.localeCompare(b.name) * factor;
-        case "category":
-          return (a.category + a.name).localeCompare(b.category + b.name) * factor;
-        case "basePrice":
-          return (a.basePrice - b.basePrice) * factor;
-        case "totalStock":
-          return (a.totalStock - b.totalStock) * factor;
-        case "createdAt":
-          return (Date.parse(a.createdAt) - Date.parse(b.createdAt)) * factor;
-        default:
-          return 0;
-      }
-    });
-  }, [products, sort]);
+  const sorted = useMemo(() => sortProducts(products, sort), [products, sort]);
 
-  const toggleSort = (key: SortKey) => {
-    setSort((current) =>
-      current.key === key
-        ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
-        : /* Clicking a new column sorts ascending, which is what a table of names
-             should do. Numbers go ascending too, because the person who wants the
-             biggest first will click again. */
-          { key, direction: "asc" },
-    );
-  };
+  const toggleSort = (key: ProductSortKey) => onSortChange(nextProductSort(sort, key));
 
   const saveField = async (
     id: string,
@@ -430,55 +410,6 @@ function NumberCell({
       {suffix}
       {pending ? <span className="sr-only">Saving</span> : null}
     </button>
-  );
-}
-
-/** A two-state pill. Sits at 24px so it is clickable without being loud. */
-function Toggle({
-  pressed,
-  label,
-  onClick,
-  disabled,
-  activeIcon,
-  tone = "neutral",
-}: {
-  pressed: boolean;
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  activeIcon?: React.ReactNode;
-  tone?: "accent" | "neutral";
-}) {
-  return (
-    <motion.button
-      type="button"
-      role="switch"
-      aria-checked={pressed}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      whileTap={{ scale: 0.9 }}
-      transition={{ type: "spring", duration: 0.25, bounce: 0 }}
-      className={`relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150 ease-out disabled:cursor-wait disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        pressed
-          ? tone === "accent"
-            ? "bg-accent"
-            : "bg-primary"
-          : "bg-border"
-      }`}
-    >
-      <motion.span
-        /* A spring with no overshoot: a knob that wobbles reads as a loose control.
-           `layout` rather than animating `left`, so it is transform-only. */
-        layout
-        transition={{ type: "spring", duration: 0.28, bounce: 0 }}
-        className={`absolute flex size-5 items-center justify-center rounded-full bg-card shadow-sm ${
-          pressed ? "right-0.5 text-accent" : "left-0.5 text-muted"
-        }`}
-      >
-        {pressed && activeIcon ? activeIcon : null}
-      </motion.span>
-    </motion.button>
   );
 }
 

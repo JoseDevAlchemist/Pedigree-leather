@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ProductFilters } from "@/components/admin/ProductFilters";
-import { ProductTable } from "@/components/admin/ProductTable";
+import { ProductsView } from "@/components/admin/ProductsView";
 import { listProducts } from "@/lib/admin-api";
 import { requireAdminRole } from "@/lib/supabase/guards";
 import { getInventoryPreferences } from "@/lib/admin-inventory-preferences";
@@ -75,7 +75,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
         {products.length === 0 ? (
           <EmptyState isFiltered={isFiltered} />
         ) : (
-          <ProductTable products={products} inventory={inventory ?? inventoryDefaults} />
+          <ProductsView products={products} inventory={inventory ?? inventoryDefaults} />
         )}
       </div>
     </div>
