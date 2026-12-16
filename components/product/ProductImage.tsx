@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { angleSpoken } from "@/lib/angles";
 import { onColorOpacity, readableTextClass, shade } from "@/lib/color";
-import { originalProductImageUrl, productPhotoVariant } from "@/lib/product-image-url";
+import { originalProductImageUrl, productPhotoVariant, productThumbnailUrl } from "@/lib/product-image-url";
 import type { Angle } from "@/lib/types";
 
 type ProductImageProps = {
@@ -27,6 +27,12 @@ type ProductImageProps = {
   loading?: "eager" | "lazy";
   fetchPriority?: "high";
   sizes?: string;
+  /**
+   * Always send the small stored copy (`-card.webp`) instead of letting the
+   * browser choose by width. For admin grids, where a sharp full-size photo is
+   * not worth the bytes. Falls back to the original if the copy is missing.
+   */
+  thumbnail?: boolean;
 };
 
 /** Show a stored photo or a colour sample while photography is pending. */
@@ -42,6 +48,7 @@ export function ProductImage({
   loading = "lazy",
   fetchPriority,
   sizes = "(min-width: 1024px) 560px, 100vw",
+  thumbnail = false,
 }: ProductImageProps) {
   /* Alt text reads as a sentence, so it uses the spoken label ("left side")
    * rather than the stamped one ("Side L"). */
@@ -66,6 +73,7 @@ export function ProductImage({
         fetchPriority={fetchPriority}
         sizes={sizes}
         animateIn={animateIn}
+        thumbnail={thumbnail}
       />
     );
   }
@@ -94,6 +102,7 @@ type ProductPhotoProps = {
   fetchPriority?: "high";
   sizes: string;
   animateIn: boolean;
+  thumbnail: boolean;
 };
 
 /** Fall back to the leather swatch when the stored photograph fails to load. */
@@ -109,10 +118,13 @@ function ProductPhoto({
   fetchPriority,
   sizes,
   animateIn,
+  thumbnail,
 }: ProductPhotoProps) {
   const [failed, setFailed] = useState(false);
   const [variantFailed, setVariantFailed] = useState(false);
-  const variant = variantFailed ? null : productPhotoVariant(src);
+  /* A thumbnail is one fixed small file, so there is no srcset to choose from. */
+  const variant = variantFailed || thumbnail ? null : productPhotoVariant(src);
+  const imageSrc = thumbnail && !variantFailed ? productThumbnailUrl(src) : src;
 
   if (failed) {
     return (
@@ -137,7 +149,7 @@ function ProductPhoto({
           />
         )}
         <Image
-          src={src}
+          src={imageSrc}
           alt={alt}
           fill
           loading={loading}
@@ -146,6 +158,7 @@ function ProductPhoto({
           style={{ boxShadow: "inset 0 0 0 1px rgb(0 0 0 / 0.1)" }}
           onError={(event) => {
             if (variant && event.currentTarget.currentSrc === variant.url) setVariantFailed(true);
+            else if (imageSrc !== src) setVariantFailed(true);
             else setFailed(true);
           }}
         />
