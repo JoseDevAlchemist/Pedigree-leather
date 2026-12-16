@@ -33,6 +33,33 @@ export type InlineProductEdit = Partial<{
   publishToPos: boolean;
 }>;
 
+/** The grid card's fields, as they map onto the product form. */
+export type InlineCardField = "name" | "basePrice" | "description" | "published" | "publishToPos";
+
+/**
+ * One grid-card change as the form's fields.
+ *
+ * The Website switch: on publishes and switches the product on, or it would
+ * stay hidden; off only unpublishes. Off leaves `active` and `publishToPos` as
+ * saved, so the product stays in the POS.
+ */
+export function inlineEditFor(field: InlineCardField | string, value: unknown): InlineProductEdit {
+  switch (field) {
+    case "name":
+      return { name: String(value) };
+    case "basePrice":
+      return { basePrice: Number(value) };
+    case "description":
+      return { description: String(value) };
+    case "publishToPos":
+      return { publishToPos: Boolean(value) };
+    case "published":
+      return value ? { isWebsitePublished: true, active: true } : { isWebsitePublished: false };
+    default:
+      return {};
+  }
+}
+
 /**
  * What the product form would send for this product if it were opened and
  * saved untouched, with `patch` applied on top.

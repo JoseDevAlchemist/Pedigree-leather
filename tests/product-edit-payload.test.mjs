@@ -16,7 +16,7 @@ function load(path, imports = {}) {
 }
 
 const angles = load("lib/angles.ts");
-const { productEditPayload, savedPhotoSlots } = load("lib/product-edit.ts", { "@/lib/angles": angles });
+const { inlineEditFor, productEditPayload, savedPhotoSlots } = load("lib/product-edit.ts", { "@/lib/angles": angles });
 const { productEditSchema } = load("lib/validation.ts");
 
 const COLOUR = "6f9b2a4e-1c3d-4e5f-8a9b-0c1d2e3f4a5b";
@@ -100,4 +100,31 @@ test("the form's rules still apply to an inline edit", () => {
 
   const negative = productEditSchema.safeParse(productEditPayload(product(), { basePrice: -1 }));
   assert.equal(negative.success, false);
+});
+
+test("the Website switch turned off only unpublishes: active and POS stay as saved", () => {
+  for (const saved of [
+    { active: true, publishToPos: true },
+    { active: false, publishToPos: true },
+    { active: true, publishToPos: false },
+  ]) {
+    const item = product(saved);
+    const before = productEditSchema.parse(productEditPayload(item));
+    const after = productEditSchema.parse(productEditPayload(item, inlineEditFor("published", false)));
+
+    assert.deepEqual(inlineEditFor("published", false), { isWebsitePublished: false });
+    assert.equal(after.isWebsitePublished, false);
+    assert.equal(after.active, saved.active);
+    assert.equal(after.publishToPos, saved.publishToPos);
+    assert.deepEqual({ ...after, isWebsitePublished: before.isWebsitePublished }, before);
+  }
+});
+
+test("the Website switch turned on publishes and switches the product on", () => {
+  const after = productEditSchema.parse(
+    productEditPayload(product({ active: false, isWebsitePublished: false, publishToPos: false }), inlineEditFor("published", true)),
+  );
+  assert.equal(after.isWebsitePublished, true);
+  assert.equal(after.active, true);
+  assert.equal(after.publishToPos, false);
 });

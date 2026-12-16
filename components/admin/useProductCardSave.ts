@@ -5,8 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { getProductAction, updateFieldAction, updateProductAction } from "@/lib/actions/products";
 import type { AdminProduct, EditableAdminProduct } from "@/lib/mappers";
-import { productEditPayload } from "@/lib/product-edit";
-import type { InlineProductEdit } from "@/lib/product-edit";
+import { inlineEditFor, productEditPayload } from "@/lib/product-edit";
 import { firstError, productEditSchema } from "@/lib/validation";
 
 import { useToast } from "@/components/admin/Toast";
@@ -43,28 +42,6 @@ export function cardValues(product: AdminProduct): CardValues {
     published: product.isWebsitePublished && product.active,
     publishToPos: product.publishToPos,
   };
-}
-
-/** A card field as the product form's fields. */
-function toFormEdit(product: AdminProduct, field: CardField, value: CardValues[CardField]): InlineProductEdit {
-  switch (field) {
-    case "name":
-      return { name: String(value) };
-    case "basePrice":
-      return { basePrice: Number(value) };
-    case "description":
-      return { description: String(value) };
-    case "publishToPos":
-      return { publishToPos: Boolean(value) };
-    case "published":
-      /* Publishing turns the product on as well, or it would stay hidden.
-         Unpublishing makes it a draft and leaves `active` as it was. */
-      return value
-        ? { isWebsitePublished: true, active: true }
-        : { isWebsitePublished: false, active: product.active };
-    default:
-      return {};
-  }
 }
 
 /**
@@ -118,7 +95,7 @@ export function useProductCardSave(product: AdminProduct) {
     if (!read.data) return { ok: false, error: "This product no longer exists." };
 
     const current = read.data as EditableAdminProduct;
-    const parsed = productEditSchema.safeParse(productEditPayload(current, toFormEdit(current, field, value)));
+    const parsed = productEditSchema.safeParse(productEditPayload(current, inlineEditFor(field, value)));
     if (!parsed.success) return { ok: false, error: firstError(parsed.error).message };
 
     return updateProductAction(product.id, parsed.data);
