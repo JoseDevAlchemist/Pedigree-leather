@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 /**
  * The filter chips above the product table.
@@ -41,9 +42,12 @@ const CHIPS: { value: Filter; label: string }[] = [
 
 export function ProductFilters({
   counts,
+  trailing,
 }: {
   /** How many products are in each category, for the chip labels. */
   counts: Record<Filter, number>;
+  /** Shown beside the search box: the Table/Grid switch. */
+  trailing?: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -97,11 +101,14 @@ export function ProductFilters({
         })}
       </div>
 
-      <SearchInput
-        value={currentSearch}
-        onChange={(value) => setParams({ q: value })}
-        onClear={() => setParams({ q: "" })}
-      />
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+        <SearchInput
+          value={currentSearch}
+          onChange={(value) => setParams({ q: value })}
+          onClear={() => setParams({ q: "" })}
+        />
+        {trailing}
+      </div>
     </div>
   );
 }

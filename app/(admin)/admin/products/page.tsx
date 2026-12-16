@@ -1,11 +1,11 @@
 import { ArrowRight, Package } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 
-import { ProductFilters } from "@/components/admin/ProductFilters";
 import { ProductsView } from "@/components/admin/ProductsView";
 import { listProducts } from "@/lib/admin-api";
+import { DEFAULT_USD_EXCHANGE_RATE } from "@/lib/exchange-rate";
+import { getShopSettings } from "@/lib/settings-api";
 import { requireAdminRole } from "@/lib/supabase/guards";
 import { getInventoryPreferences } from "@/lib/admin-inventory-preferences";
 import { inventoryDefaults } from "@/lib/settings-schema";
@@ -24,10 +24,16 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   const search = typeof params.q === "string" ? params.q : undefined;
 
   /* The visible rows, filtered. */
-  const [products, everything, inventory] = await Promise.all([
+  const [products, everything, inventory, settings] = await Promise.all([
     listProducts({ category, search }),
     category || search?.trim() ? listProducts() : Promise.resolve(null),
     getInventoryPreferences(),
+    /* Only for the grid's approximate USD price: a failed read must not take
+       the product list down with it. */
+    getShopSettings().catch((error) => {
+      console.error("[admin/products] shop settings unavailable, using the default exchange rate:", error);
+      return null;
+    }),
   ]);
 
   const catalogue = everything ?? products;
@@ -63,21 +69,13 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
         </Link>
       </div>
 
-      {/* `useSearchParams` needs a Suspense boundary above it, or Next refuses to
-          render this route statically. */}
-      <div className="mt-6">
-        <Suspense fallback={<div className="h-10" />}>
-          <ProductFilters counts={counts} />
-        </Suspense>
-      </div>
-
-      <div className="mt-4">
-        {products.length === 0 ? (
-          <EmptyState isFiltered={isFiltered} />
-        ) : (
-          <ProductsView products={products} inventory={inventory ?? inventoryDefaults} />
-        )}
-      </div>
+      <ProductsView
+        products={products}
+        inventory={inventory ?? inventoryDefaults}
+        counts={counts}
+        exchangeRate={settings?.exchange_rate_kes_to_usd ?? DEFAULT_USD_EXCHANGE_RATE}
+        empty={<EmptyState isFiltered={isFiltered} />}
+      />
     </div>
   );
 }
