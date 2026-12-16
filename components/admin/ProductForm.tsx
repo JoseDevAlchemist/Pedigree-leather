@@ -10,6 +10,7 @@ import { createProductAction, updateProductAction } from "@/lib/actions/products
 import { ALL_ANGLES, angleOrder, categoryAngles } from "@/lib/angles";
 import { uploadProductImage } from "@/lib/upload";
 import type { EditableAdminProduct } from "@/lib/mappers";
+import { savedPhotoSlots } from "@/lib/product-edit";
 import { originalProductImageUrl, productThumbnailUrl } from "@/lib/product-image-url";
 import type { Angle, Category, Product } from "@/lib/types";
 import { productEditSchema, productInputSchema } from "@/lib/validation";
@@ -178,8 +179,6 @@ export function ProductForm({
       ];
     }
 
-    const defaultAngles = categoryAngles(initialData.category);
-
     return initialData.colors.map((color) => {
       /* `ColorVariant.images` has a key for every angle in the product's roll,
          most holding `null`. `ColorDraft.images` is partial, where absent *means*
@@ -191,22 +190,14 @@ export function ProductForm({
         ),
       ) as Partial<Record<Angle, string>>;
 
-      const preferredAngles = angleOrder(initialData.category);
-      const savedPhotos = initialData.editSnapshot.colors.find(({ id }) => id === color.id)?.images ?? [];
-      const used = savedPhotos
-        .flatMap(({ angle, order }) => {
-          const index = preferredAngles.findIndex((candidate) => candidate === angle);
-          return index >= 0 && images[preferredAngles[index]] ? [{ order, index }] : [];
-        })
-        .sort((a, b) => a.order - b.order || a.index - b.index)
-        .map(({ index }) => preferredAngles[index]);
-
       return {
         key: color.id,
         name: color.name,
         hex: color.hex,
         stockQuantity: String(color.stockQuantity),
-        slots: used.length > 0 ? used : defaultAngles,
+        /* Shared with the product grid's inline edits, which must send the
+           same photos in the same order as this form. */
+        slots: savedPhotoSlots(initialData, color),
         images,
       };
     });
