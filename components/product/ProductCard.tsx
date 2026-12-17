@@ -9,6 +9,7 @@ import { angleSpoken, stepIndex } from "@/lib/angles";
 import { SoldOutOverlay } from "./SoldOutOverlay";
 import { productHref } from "@/lib/category";
 import { effectivePrice, formatPrice, hasDiscount } from "@/lib/format";
+import { defaultBuyableColor, defaultColorIndex, firstPhotoAngle } from "@/lib/product-photos";
 import { useCartStore } from "@/lib/store/cart";
 import type { CartItem, Product } from "@/lib/types";
 
@@ -52,7 +53,9 @@ export function ProductCard({ product, className = "", priority = false, showDis
   const { capture } = useSharedImageTransition();
   const imageRef = useRef<HTMLDivElement>(null);
 
-  const [colorIndex, setColorIndex] = useState(0);
+  /* Open on the first photographed colour, so a product whose first colour
+     is unphotographed still shows its photography. */
+  const [colorIndex, setColorIndex] = useState(() => defaultColorIndex(product.colors, product.angles));
 
   const color = product.colors[colorIndex] ?? product.colors[0];
   const soldOut = !product.colors.some((entry) => entry.stockQuantity > 0);
@@ -64,14 +67,15 @@ export function ProductCard({ product, className = "", priority = false, showDis
     event.preventDefault();
     event.stopPropagation();
 
-    /* Quick add is deliberately colour-blind: the card shows the first swatch as
-       the default, so the line that lands in the cart is the same one the shopper
-       would get by opening the product and pressing Add to Cart without touching
-       a swatch. */
-    const defaultColor = product.colors.find((entry) => entry.stockQuantity > 0);
+    /* Quick add is deliberately colour-blind: it adds the same default colour
+       the detail page opens on (in stock, photographed if any in-stock colour
+       is), so the line that lands in the cart is the one the shopper would get
+       by opening the product and pressing Add to Cart without touching a
+       swatch. */
+    const defaultColor = defaultBuyableColor(product.colors, product.angles);
     if (!defaultColor) return;
 
-    const firstAngle = product.angles[0];
+    const firstAngle = firstPhotoAngle(defaultColor, product.angles) ?? product.angles[0];
     const unitPrice = effectivePrice(product.basePrice, product.discountPercent);
 
     const line: CartItem = {

@@ -9,6 +9,7 @@ import { angleAt } from "@/lib/angles";
 import { SoldOutOverlay } from "./SoldOutOverlay";
 import { categoryName as categoryNameFor, categoryPath as categoryPathFor } from "@/lib/category";
 import { effectivePrice, hasDiscount } from "@/lib/format";
+import { defaultBuyableColor, defaultColorIndex } from "@/lib/product-photos";
 import type { CartItem, Product } from "@/lib/types";
 
 import { useSharedImageTransition } from "@/components/motion/SharedImageTransition";
@@ -42,14 +43,15 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
   /* Read the card's snapshot while rendering, so the colour the shopper was
      looking at on the grid is the one the page opens on. If that colour sold
-     out between the grid render and this navigation, open on the first colour
-     that can actually be bought. */
+     out between the grid render and this navigation, or the page was opened
+     directly, open on the first colour that can be bought, preferring one
+     with photos. */
   const [snapshot] = useState(() => peek(product.id));
 
   const [activeColorId, setActiveColorId] = useState(() => {
-    const preferred = product.colors[snapshot?.colorIndex ?? 0];
+    const preferred = snapshot ? product.colors[snapshot.colorIndex] : undefined;
     if (preferred && preferred.stockQuantity > 0) return preferred.id;
-    return product.colors.find((entry) => entry.stockQuantity > 0)?.id ?? "";
+    return defaultBuyableColor(product.colors, product.angles)?.id ?? "";
   });
   const [angleIndex, setAngleIndex] = useState(0);
   const [sizeId, setSizeId] = useState("");
@@ -65,7 +67,8 @@ export function ProductDetail({ product }: ProductDetailProps) {
   const soldOut = availableColors.length === 0;
   const selectableColors = soldOut ? product.colors : availableColors;
   const color =
-    selectableColors.find((entry) => entry.id === activeColorId) ?? selectableColors[0];
+    selectableColors.find((entry) => entry.id === activeColorId) ??
+    selectableColors[defaultColorIndex(selectableColors, product.angles)];
 
   /* Snapshots are single-use: drop this one once the page has read it. */
   useEffect(() => {

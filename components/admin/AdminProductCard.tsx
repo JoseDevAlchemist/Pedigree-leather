@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react";
 import type { AdminProduct } from "@/lib/mappers";
 import type { inventoryDefaults } from "@/lib/settings-schema";
 import { formatPrice } from "@/lib/format";
+import { defaultColorIndex, firstPhotoAngle, hasPhoto } from "@/lib/product-photos";
 
 import { Toggle } from "@/components/admin/Toggle";
 import { useProductCardSave } from "@/components/admin/useProductCardSave";
@@ -34,11 +35,14 @@ export function AdminProductCard({
   eager?: boolean;
 }) {
   const { values, pending, status, save } = useProductCardSave(product);
-  const [colorIndex, setColorIndex] = useState(0);
+  const [colorIndex, setColorIndex] = useState(() => defaultColorIndex(product.colors, product.angles));
 
   const color = product.colors[colorIndex] ?? product.colors[0];
-  const angle = product.angles[0] ?? "front";
+  const angle = (color && firstPhotoAngle(color, product.angles)) ?? product.angles[0] ?? "front";
   const src = color?.images[angle] ?? null;
+  /* With photos on another colour, a blank well means "this colour", not
+     "this product": say so, and keep the placeholder small. */
+  const otherColorHasPhoto = product.colors.some((entry) => hasPhoto(entry, product.angles));
 
   const lowStock = inventory.low_stock_threshold > 0 && product.totalStock <= inventory.low_stock_threshold;
 
@@ -72,7 +76,13 @@ export function AdminProductCard({
             loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 240px, (min-width: 640px) 50vw, 100vw"
             thumbnail
-            placeholder={<NoPhoto colorName={color?.name} productName={values.name} />}
+            placeholder={
+              otherColorHasPhoto ? (
+                <NoPhotoForColor colorName={color?.name} productName={values.name} />
+              ) : (
+                <NoPhoto colorName={color?.name} productName={values.name} />
+              )
+            }
           />
 
           <div className="absolute top-2 left-2 z-10 flex flex-col items-start gap-1.5 sm:top-3 sm:left-3">
@@ -229,7 +239,7 @@ function StatusBadge({ label }: { label: "Published" | "Hidden" | "Draft" }) {
   );
 }
 
-/** Shown in the photo well when the selected colour has no photo. */
+/** Shown in the photo well when no colour of the product has a photo. */
 function NoPhoto({ colorName, productName }: { colorName?: string; productName: string }) {
   return (
     <div
@@ -240,6 +250,22 @@ function NoPhoto({ colorName, productName }: { colorName?: string; productName: 
       <ImageOff size={28} strokeWidth={1.5} aria-hidden="true" />
       <span className="text-sm font-semibold text-foreground">No photo</span>
       {colorName ? <span className="text-xs">{colorName}</span> : null}
+    </div>
+  );
+}
+
+/** Shown when the selected colour has no photo but another colour does. */
+function NoPhotoForColor({ colorName, productName }: { colorName?: string; productName: string }) {
+  return (
+    <div
+      role="img"
+      aria-label={`No photo for ${productName}${colorName ? ` in ${colorName}` : ""}`}
+      className="absolute inset-0 flex items-center justify-center rounded-lg bg-card"
+    >
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-muted">
+        <ImageOff size={14} strokeWidth={1.75} aria-hidden="true" />
+        No photo for this colour
+      </span>
     </div>
   );
 }
