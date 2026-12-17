@@ -63,12 +63,12 @@ export function ProductDetail({ product }: ProductDetailProps) {
   const morphRef = useRef<HTMLDivElement>(null);
   const [hasArrived, setHasArrived] = useState(!snapshot);
 
-  const availableColors = product.colors.filter((entry) => entry.stockQuantity > 0);
-  const soldOut = availableColors.length === 0;
-  const selectableColors = soldOut ? product.colors : availableColors;
+  /* Every colour stays visible; a sold-out one is marked and cannot be bought. */
+  const selectableColors = product.colors;
   const color =
     selectableColors.find((entry) => entry.id === activeColorId) ??
     selectableColors[defaultColorIndex(selectableColors, product.angles)];
+  const soldOut = (color?.stockQuantity ?? 0) <= 0;
 
   /* Snapshots are single-use: drop this one once the page has read it. */
   useEffect(() => {

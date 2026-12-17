@@ -53,12 +53,17 @@ export function ProductCard({ product, className = "", priority = false, showDis
   const { capture } = useSharedImageTransition();
   const imageRef = useRef<HTMLDivElement>(null);
 
-  /* Open on the first photographed colour, so a product whose first colour
-     is unphotographed still shows its photography. */
-  const [colorIndex, setColorIndex] = useState(() => defaultColorIndex(product.colors, product.angles));
+  /* Open on a colour that can be bought, photographed if any in-stock one
+     is; with nothing in stock, on the first photographed colour. */
+  const [colorIndex, setColorIndex] = useState(() => {
+    const buyable = defaultBuyableColor(product.colors, product.angles);
+    return buyable ? product.colors.indexOf(buyable) : defaultColorIndex(product.colors, product.angles);
+  });
 
   const color = product.colors[colorIndex] ?? product.colors[0];
-  const soldOut = !product.colors.some((entry) => entry.stockQuantity > 0);
+  /* The overlay follows the colour on show: a sold-out swatch the shopper
+     clicks reads "Sold out", and so does a product with nothing left. */
+  const soldOut = (color?.stockQuantity ?? 0) <= 0;
   const angleCount = product.angles.length;
 
   const addItem = useCartStore((state) => state.addItem);

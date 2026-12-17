@@ -51,6 +51,7 @@ export function ColorSwatches({
     >
       {colors.map((color) => {
         const isActive = color.id === activeColorId;
+        const isSoldOut = color.stockQuantity <= 0;
 
         return (
           <motion.button
@@ -58,8 +59,8 @@ export function ColorSwatches({
             type="button"
             role="radio"
             aria-checked={isActive}
-            aria-label={color.name}
-            title={size === "lg" ? color.name : undefined}
+            aria-label={isSoldOut ? `${color.name} (sold out)` : color.name}
+            title={isSoldOut ? `${color.name} · Sold out` : size === "lg" ? color.name : undefined}
             onClick={() => onSelect(color.id)}
             /* Selection is instant (colour change), but the press is a spring.
                No bouncy overshoot here: a colour chip that wobbles looks loose. */
@@ -68,7 +69,7 @@ export function ColorSwatches({
             className={`flex ${hit} shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent`}
           >
             <span
-              className={`${dot} rounded-full`}
+              className={`${dot} relative overflow-hidden rounded-full ${isSoldOut ? "opacity-60" : ""}`}
               style={{
                 backgroundColor: color.hex,
                 /* Ring on the active swatch, plus a hairline on every swatch so
@@ -77,7 +78,15 @@ export function ColorSwatches({
                   ? `0 0 0 2px var(--pedigree-cream), 0 0 0 4px var(--pedigree-gold)`
                   : "inset 0 0 0 1px rgb(0 0 0 / 0.12)",
               }}
-            />
+            >
+              {/* A diagonal strike marks a colour that is sold out. */}
+              {isSoldOut ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1/2 left-1/2 h-[1.5px] w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-foreground/80"
+                />
+              ) : null}
+            </span>
           </motion.button>
         );
       })}
@@ -94,6 +103,7 @@ export function ColorSwatches({
           className="ml-2 text-sm text-muted"
         >
           {activeColor.name}
+          {activeColor.stockQuantity <= 0 ? " · Sold out" : ""}
         </motion.span>
       ) : null}
     </div>

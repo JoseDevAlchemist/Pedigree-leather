@@ -303,9 +303,10 @@ export const getPopulatedSubcategories = cache(async () => {
   return categories.filter(({ id }) => populated.has(id));
 });
 
+/* Sold-out colours stay listed so shoppers can see the full range; the
+   card, swatches and product page mark them "Sold out" instead of hiding them. */
 function withShopColors(product: Product): Product {
-  const available = product.colors.filter((color) => color.stockQuantity > 0);
-  return available.length > 0 ? { ...product, colors: available } : product;
+  return product;
 }
 
 function toShopProduct(row: ProductWithRelations): Product {
