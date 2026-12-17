@@ -16,6 +16,8 @@ import { formatPrice } from "@/lib/format";
 import { getStatusLabel, getStatusColor } from "@/lib/order-status-labels";
 import { updateOrderStatusAction } from "@/lib/actions/orders-admin";
 import { useToast } from "@/components/admin/Toast";
+import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
+import { Toggle } from "@/components/admin/Toggle";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All" },
@@ -36,6 +38,7 @@ interface Order {
   status: string;
   total: number;
   delivery_method: "delivery" | "pickup";
+  payment_status: string;
   created_at: string;
 }
 
@@ -45,6 +48,9 @@ interface AdminOrdersListProps {
   initialStatus: string;
   initialSearch: string;
   initialPage: number;
+  initialHideCompleted: boolean;
+  /** Owners only: the Delete action is not rendered for workers at all. */
+  canDelete: boolean;
 }
 
 export function AdminOrdersList({
@@ -53,6 +59,8 @@ export function AdminOrdersList({
   initialStatus,
   initialSearch,
   initialPage,
+  initialHideCompleted,
+  canDelete,
 }: AdminOrdersListProps) {
   const router = useRouter();
   const toast = useToast();
@@ -66,6 +74,7 @@ export function AdminOrdersList({
   const [searchInput, setSearchInput] = useState(initialSearch);
   const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(initialPage);
+  const [hideCompleted, setHideCompleted] = useState(initialHideCompleted);
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -77,6 +86,7 @@ export function AdminOrdersList({
       const params = new URLSearchParams();
       if (status !== "all") params.set("status", status);
       if (search) params.set("search", search);
+      if (!hideCompleted) params.set("completed", "show");
       params.set("page", page.toString());
 
       const res = await fetch(`/api/admin/orders?${params.toString()}`, {
@@ -94,16 +104,17 @@ export function AdminOrdersList({
     } finally {
       setLoading(false);
     }
-  }, [status, search, page]);
+  }, [status, search, page, hideCompleted]);
 
   // Sync with URL
   useEffect(() => {
     const params = new URLSearchParams();
     if (status !== "all") params.set("status", status);
     if (search) params.set("search", search);
+    if (!hideCompleted) params.set("completed", "show");
     if (page > 1) params.set("page", page.toString());
     router.replace(`/admin/orders?${params.toString()}`, { scroll: false });
-  }, [status, search, page, router]);
+  }, [status, search, page, hideCompleted, router]);
 
   const handleSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -172,6 +183,23 @@ export function AdminOrdersList({
             </div>
           </form>
 
+          {/* Finished orders drop out of "All" unless asked for. A chosen
+              status always shows, so the switch does nothing then. */}
+          <span className="inline-flex min-h-11 items-center gap-2">
+            <Toggle
+              pressed={hideCompleted}
+              label="Hide completed orders"
+              disabled={status !== "all"}
+              onClick={() => {
+                setHideCompleted((current) => !current);
+                setPage(1);
+              }}
+            />
+            <span aria-hidden="true" className={`text-sm ${status === "all" ? "text-foreground" : "text-muted"}`}>
+              Hide completed
+            </span>
+          </span>
+
           {/* Status filter */}
           <select
             value={status}
@@ -202,6 +230,8 @@ export function AdminOrdersList({
             <p className="mt-2 text-sm text-muted">
               {search || status !== "all"
                 ? "Try adjusting your filters"
+                : hideCompleted
+                ? "No open orders. Turn off Hide completed to see finished ones."
                 : "Orders will appear here when customers place them"}
             </p>
           </div>
@@ -279,13 +309,16 @@ export function AdminOrdersList({
                           year: "numeric",
                         })}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
                         <Link
                           href={`/admin/orders/${order.id}`}
                           className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted hover:bg-primary/10 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           View
                         </Link>
+                        {canDelete ? (
+                          <DeleteOrderButton order={order} variant="row" onDeleted={() => void fetchOrders()} />
+                        ) : null}
                       </td>
                     </tr>
                   ))}

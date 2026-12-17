@@ -564,6 +564,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      /** docs/sql/admin-delete-order.review.sql — not yet applied. */
+      admin_delete_order: {
+        Args: { order_id: string }
+        Returns: undefined
+      }
       read_legal_policy_editor: {
         Args: { p_actor: string; p_slug: string }
         Returns: Json

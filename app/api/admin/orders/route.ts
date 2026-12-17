@@ -10,8 +10,9 @@ export async function GET(request: Request) {
     const status = searchParams.get("status") || "all";
     const search = searchParams.get("search") || "";
     const page = parseInt(searchParams.get("page") || "1", 10);
+    const hideCompleted = searchParams.get("completed") !== "show";
 
-    const { orders, total } = await getOrdersAdmin({ status, search, page });
+    const { orders, total } = await getOrdersAdmin({ status, search, page, hideCompleted });
 
     return NextResponse.json({ orders, total });
   } catch (error) {

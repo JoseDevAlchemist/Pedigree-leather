@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Truck, Package, MapPin, User, Phone, Mail, Clock, AlertCircle, CheckCircle, Check } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 
 import { formatPrice } from "@/lib/format";
 import { getStatusLabel, getAllStatusSteps, type OrderStatus } from "@/lib/order-status-labels";
 import { updateOrderStatusAction, cancelOrderAction } from "@/lib/actions/orders-admin";
 import { useToast } from "@/components/admin/Toast";
+import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
 
 interface Order {
   id: string;
@@ -54,8 +56,9 @@ interface OrderHistory {
   created_at: string;
 }
 
-export function AdminOrderDetail({ order }: { order: Order }) {
+export function AdminOrderDetail({ order, canDelete }: { order: Order; canDelete: boolean }) {
   const toast = useToast();
+  const router = useRouter();
   const [updating, setUpdating] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
@@ -521,6 +524,17 @@ export function AdminOrderDetail({ order }: { order: Order }) {
               Cancel order
             </button>
           )}
+
+          {canDelete ? (
+            <DeleteOrderButton
+              order={order}
+              variant="panel"
+              onDeleted={() => {
+                router.push("/admin/orders");
+                router.refresh();
+              }}
+            />
+          ) : null}
 
           {/* Order Meta */}
           <section className="min-w-0 rounded-lg border border-border bg-card p-4">

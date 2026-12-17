@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminOrderDetail } from "@/components/admin/AdminOrderDetail";
 import { getOrderAdmin } from "@/lib/actions/orders-admin";
+import { getCurrentAdminUser } from "@/lib/roles";
 
 export default async function AdminOrderDetailPage({
   params,
@@ -9,8 +10,8 @@ export default async function AdminOrderDetailPage({
 }) {
   const { id } = await params;
 
-  const order = await getOrderAdmin(id).catch(() => null);
+  const [order, user] = await Promise.all([getOrderAdmin(id).catch(() => null), getCurrentAdminUser()]);
   if (!order) notFound();
 
-  return <AdminOrderDetail order={order} />;
+  return <AdminOrderDetail order={order} canDelete={user?.role === "owner"} />;
 }

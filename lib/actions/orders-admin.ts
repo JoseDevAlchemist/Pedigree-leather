@@ -10,6 +10,7 @@ import { getCurrentAdminUser, requireRole } from "@/lib/roles";
 import { storefrontCache } from "@/lib/storefront-cache";
 import { revalidatePath, updateTag } from "next/cache";
 import { getOrderById } from "@/lib/orders-api";
+import { COMPLETED_STATUSES } from "@/lib/order-deletion";
 
 const statusSchema = z.enum([
   "pending_payment",
@@ -248,6 +249,7 @@ export interface AdminOrderSummary {
   status: string;
   total: number;
   delivery_method: "delivery" | "pickup";
+  payment_status: string;
   created_at: string;
 }
 
@@ -260,12 +262,14 @@ export async function getOrdersAdmin(
     search?: string;
     page?: number;
     limit?: number;
+    /** Leave out delivered and cancelled orders. Ignored when a status is chosen. */
+    hideCompleted?: boolean;
   } = {}
 ): Promise<{ orders: AdminOrderSummary[]; total: number }> {
   await requireRole("worker");
   const supabase = createAdminClient();
 
-  const { status, search, page = 1, limit = 20 } = filters;
+  const { status, search, page = 1, limit = 20, hideCompleted = false } = filters;
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
@@ -277,6 +281,8 @@ export async function getOrdersAdmin(
 
   if (status && status !== "all") {
     query = query.eq("status", status);
+  } else if (hideCompleted) {
+    query = query.not("status", "in", `(${COMPLETED_STATUSES.join(",")})`);
   }
 
   if (search) {
